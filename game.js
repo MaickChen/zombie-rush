@@ -1,34 +1,286 @@
-// 《尸潮倍增：破晓防线》 — Three.js 3D Vertical Apocalyptic Cartoon Runner-Shooter
 (function () {
   "use strict";
 
+  const STORAGE_KEY = "zr_meta_v2";
+
   const ASSETS = {
-    hero: "assets/hero.png",
-    walker: "assets/zombie_walker.png",
-    brute: "assets/zombie_brute.png",
-    boss: "assets/boss_titan.png",
-    shotgun: "assets/weapon_shotgun.png",
-    gatling: "assets/weapon_gatling.png",
-    laser: "assets/weapon_laser.png",
-    crown: "assets/gear_crown.png",
+    hero: "assets/hero.png?v=20270101v2",
+    heroSheet: "assets/hero_run_sheet.png?v=20270101v2",
+    zombieSheet: "assets/zombie_run_sheet.png?v=20270101v2",
+    brute: "assets/zombie_brute.png?v=20270101v2",
+    boss_titan: "assets/boss_titan.png?v=20270101v2",
+    boss_frost: "assets/boss_frost.png?v=20270101v2",
+    boss_venom: "assets/boss_venom.png?v=20270101v2",
+    boss_lava: "assets/boss_lava.png?v=20270101v2",
+    boss_overlord: "assets/boss_overlord.png?v=20270101v2",
+    shotgun: "assets/weapon_shotgun.png?v=20270101v2",
+    gatling: "assets/weapon_gatling.png?v=20270101v2",
+    laser: "assets/weapon_laser.png?v=20270101v2",
+    crown: "assets/gear_crown.png?v=20270101v2",
   };
 
   const WEAPONS = {
-    1: { id: 1, name: "突击步枪", icon: ASSETS.hero, rate: 5.8, dmg: 12, pellets: 1, spread: 0.03, speed: 44, color: 0xfff200, size: 0.16 },
-    2: { id: 2, name: "狂暴霰弹", icon: ASSETS.shotgun, rate: 2.6, dmg: 11, pellets: 5, spread: 0.34, speed: 40, color: 0xff9b21, size: 0.17 },
-    3: { id: 3, name: "火神加特林", icon: ASSETS.gatling, rate: 12.5, dmg: 9.5, pellets: 2, spread: 0.11, speed: 50, color: 0x5ce8ff, size: 0.14 },
-    4: { id: 4, name: "离子光束", icon: ASSETS.laser, rate: 15.0, dmg: 18, pellets: 1, spread: 0.0, speed: 99, color: 0xffe44d, size: 0.28 },
+    1: { id: 1, name: "突击步枪", icon: ASSETS.hero, rate: 5.8, dmg: 14, pellets: 1, spread: 0.03, speed: 45, color: 0xfff200, size: 0.16 },
+    2: { id: 2, name: "狂暴霰弹", icon: ASSETS.shotgun, rate: 2.8, dmg: 13, pellets: 5, spread: 0.34, speed: 41, color: 0xff9b21, size: 0.17 },
+    3: { id: 3, name: "火神加特林", icon: ASSETS.gatling, rate: 12.8, dmg: 11, pellets: 2, spread: 0.11, speed: 52, color: 0x5ce8ff, size: 0.14 },
+    4: { id: 4, name: "离子光束", icon: ASSETS.laser, rate: 15.0, dmg: 22, pellets: 1, spread: 0.0, speed: 99, color: 0xffe44d, size: 0.28 },
   };
 
   const STAGES = [
-    { id: 1, name: "破晓高速", bossHp: 4600, hordeCount: 99, crateScale: 1.0, zombieScale: 1.0, bounty: 500, climaxTime: 34 },
-    { id: 2, name: "焦土高架", bossHp: 7200, hordeCount: 120, crateScale: 1.35, zombieScale: 1.28, bounty: 850, climaxTime: 36 },
-    { id: 3, name: "末日终章", bossHp: 10500, hordeCount: 150, crateScale: 1.75, zombieScale: 1.55, bounty: 1400, climaxTime: 38 },
+    {
+      id: 1,
+      name: "破晓高速",
+      desc: "经典废土公路 · 黄金泰坦",
+      accent: "#F5B700",
+      bossName: "黄金泰坦",
+      bossAsset: "boss_titan",
+      bossHp: 15000,
+      bossSkill: "重拳砸地",
+      bossSkillType: "slam",
+      shieldThreshold: 0.50,
+      hordeCount: 99,
+      crateScale: 1.0,
+      zombieScale: 1.0,
+      bounty: 180,
+      climaxTime: 30,
+      theme: {
+        roadColor: "#5D5A55",
+        lineColor: "#F5B700",
+        edgeColor: "#E8DDD0",
+        groundBase: "#D4A36A",
+        groundAccent: "#B8844A",
+        fogColor: 0xe8b87d,
+        fogNear: 26,
+        fogFar: 98,
+        skyBg: 0xe8b87d,
+        hemiSky: 0xfff0d4,
+        hemiGround: 0x7c5533,
+        dirColor: 0xfff2cf,
+        dirInt: 1.15,
+        propStyle: "wasteland",
+        particleStyle: "dust",
+        particleColor: 0xf4d29c,
+      },
+      mechanics: { movingGates: false, barricades: false, bombers: false, twinRiskGates: false, shieldBrutes: false, megaCrate999: false },
+    },
+    {
+      id: 2,
+      name: "寒霜高架",
+      desc: "移动门 + 路障 · 冰霜巨魔",
+      accent: "#7EE8FF",
+      bossName: "冰霜巨魔",
+      bossAsset: "boss_frost",
+      bossHp: 35000,
+      bossSkill: "冰柱封道",
+      bossSkillType: "ice",
+      shieldThreshold: 0.50,
+      hordeCount: 115,
+      crateScale: 1.45,
+      zombieScale: 1.38,
+      bounty: 320,
+      climaxTime: 32,
+      theme: {
+        roadColor: "#4A5B6B",
+        lineColor: "#9CE8FF",
+        edgeColor: "#DCF6FF",
+        groundBase: "#B6D2E8",
+        groundAccent: "#8BAAC4",
+        fogColor: 0xc4dcf2,
+        fogNear: 22,
+        fogFar: 90,
+        skyBg: 0xc4dcf2,
+        hemiSky: 0xe8f7ff,
+        hemiGround: 0x5c7c99,
+        dirColor: 0xe0f5ff,
+        dirInt: 1.2,
+        propStyle: "frost",
+        particleStyle: "snow",
+        particleColor: 0xffffff,
+      },
+      mechanics: { movingGates: true, barricades: true, bombers: false, twinRiskGates: false, shieldBrutes: false, megaCrate999: false },
+    },
+    {
+      id: 3,
+      name: "暗夜隧道",
+      desc: "自爆绿尸 + 赌命门 · 毒液母巢",
+      accent: "#FF2E93",
+      bossName: "毒液母巢",
+      bossAsset: "boss_venom",
+      bossHp: 80000,
+      bossSkill: "酸液毒池",
+      bossSkillType: "venom",
+      shieldThreshold: 0.50,
+      hordeCount: 135,
+      crateScale: 2.1,
+      zombieScale: 1.9,
+      bounty: 520,
+      climaxTime: 34,
+      theme: {
+        roadColor: "#282C3E",
+        lineColor: "#00F0FF",
+        edgeColor: "#FF2E93",
+        groundBase: "#141829",
+        groundAccent: "#221A3B",
+        fogColor: 0x181c30,
+        fogNear: 18,
+        fogFar: 86,
+        skyBg: 0x181c30,
+        hemiSky: 0x89d6ff,
+        hemiGround: 0x3b1847,
+        dirColor: 0xc4f0ff,
+        dirInt: 1.05,
+        propStyle: "neon",
+        particleStyle: "neon",
+        particleColor: 0x00f0ff,
+      },
+      mechanics: { movingGates: false, barricades: false, bombers: true, twinRiskGates: true, shieldBrutes: false, megaCrate999: false },
+    },
+    {
+      id: 4,
+      name: "熔岩断桥",
+      desc: "盾牌暴徒 + 999神装箱 · 熔岩毁灭者",
+      accent: "#FF6A00",
+      bossName: "熔岩毁灭者",
+      bossAsset: "boss_lava",
+      bossHp: 180000,
+      bossSkill: "横扫熔岩激光",
+      bossSkillType: "laser",
+      shieldThreshold: 0.50,
+      hordeCount: 155,
+      crateScale: 2.9,
+      zombieScale: 2.6,
+      bounty: 800,
+      climaxTime: 35,
+      theme: {
+        roadColor: "#3B2A2A",
+        lineColor: "#FF6A00",
+        edgeColor: "#FF9F1C",
+        groundBase: "#4D1E14",
+        groundAccent: "#FF4D00",
+        fogColor: 0x6b2d1f,
+        fogNear: 20,
+        fogFar: 88,
+        skyBg: 0x6b2d1f,
+        hemiSky: 0xffb380,
+        hemiGround: 0x42140a,
+        dirColor: 0xffb86b,
+        dirInt: 1.25,
+        propStyle: "lava",
+        particleStyle: "ember",
+        particleColor: 0xff7722,
+      },
+      mechanics: { movingGates: false, barricades: false, bombers: false, twinRiskGates: false, shieldBrutes: true, megaCrate999: true },
+    },
+    {
+      id: 5,
+      name: "终末要塞",
+      desc: "全机制双路压境 · 三阶段末日霸主",
+      accent: "#FFD700",
+      bossName: "末日霸主",
+      bossAsset: "boss_overlord",
+      bossHp: 350000,
+      bossSkill: "末日裁决",
+      bossSkillType: "overlord",
+      shieldThreshold: 0.60,
+      hordeCount: 180,
+      crateScale: 3.8,
+      zombieScale: 3.4,
+      bounty: 1400,
+      climaxTime: 36,
+      theme: {
+        roadColor: "#32303B",
+        lineColor: "#FFD700",
+        edgeColor: "#FF3838",
+        groundBase: "#241922",
+        groundAccent: "#3D1D28",
+        fogColor: 0x3b212a,
+        fogNear: 20,
+        fogFar: 90,
+        skyBg: 0x3b212a,
+        hemiSky: 0xffd1b8,
+        hemiGround: 0x2c1421,
+        dirColor: 0xffe4b5,
+        dirInt: 1.2,
+        propStyle: "fortress",
+        particleStyle: "storm",
+        particleColor: 0xffd700,
+      },
+      mechanics: { movingGates: true, barricades: true, bombers: true, twinRiskGates: true, shieldBrutes: true, megaCrate999: true },
+    },
   ];
 
-  // DOM references
+  // ---------------- Meta Progression ----------------
+  const DEFAULT_META = {
+    gold: 120,
+    unlockedStage: 1,
+    selectedStage: 1,
+    clearedStages: [],
+    atkLv: 0,
+    squadLv: 0,
+    rateLv: 0,
+  };
+
+  function loadMeta() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return Object.assign({}, DEFAULT_META, { clearedStages: [] });
+      const parsed = JSON.parse(raw);
+      return Object.assign({}, DEFAULT_META, parsed, {
+        clearedStages: Array.isArray(parsed.clearedStages) ? parsed.clearedStages : [],
+      });
+    } catch (_) {
+      return Object.assign({}, DEFAULT_META, { clearedStages: [] });
+    }
+  }
+
+  let meta = loadMeta();
+  function saveMeta() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(meta));
+    } catch (_) {}
+  }
+
+  function getUpgradeInfo(key) {
+    if (key === "atk") {
+      const lv = meta.atkLv || 0;
+      return {
+        key: key,
+        name: "基础攻击",
+        lv: lv,
+        maxLv: 20,
+        cost: Math.round(50 * Math.pow(1.45, lv)),
+        valText: "+" + (lv * 20) + "%",
+        mult: 1 + lv * 0.20,
+      };
+    }
+    if (key === "squad") {
+      const lv = meta.squadLv || 0;
+      return {
+        key: key,
+        name: "开局人数",
+        lv: lv,
+        maxLv: 12,
+        cost: Math.round(80 * Math.pow(1.55, lv)),
+        valText: (1 + lv) + "人",
+        startCount: 1 + lv,
+      };
+    }
+    const lv = meta.rateLv || 0;
+    return {
+      key: "rate",
+      name: "射速强化",
+      lv: lv,
+      maxLv: 15,
+      cost: Math.round(60 * Math.pow(1.48, lv)),
+      valText: "+" + (lv * 12) + "%",
+      mult: 1 + lv * 0.12,
+    };
+  }
+
+  // ---------------- DOM References ----------------
   const canvas = document.getElementById("game-canvas");
   const shellEl = document.getElementById("game-shell");
+  const damageFlashEl = document.getElementById("damage-flash");
   const calloutLayer = document.getElementById("callout-layer");
   const hudEl = document.getElementById("hud");
   const hudStage = document.getElementById("hud-stage");
@@ -37,198 +289,205 @@
   const hudGold = document.getElementById("hud-gold");
   const btnMute = document.getElementById("btn-mute");
   const bossBarWrap = document.getElementById("boss-bar-wrap");
+  const bossNameEl = document.getElementById("boss-name");
+  const bossShieldTag = document.getElementById("boss-shield-tag");
   const bossHpText = document.getElementById("boss-hp-text");
   const bossBarFill = document.getElementById("boss-bar-fill");
+  const bossShieldFill = document.getElementById("boss-shield-fill");
+  const telegraphBanner = document.getElementById("telegraph-banner");
+  const telegraphText = document.getElementById("telegraph-text");
   const crownBadge = document.getElementById("crown-badge");
   const progressFill = document.getElementById("stage-progress-fill");
   const warningBanner = document.getElementById("warning-banner");
+  const warningText = document.getElementById("warning-text");
+
   const titleOverlay = document.getElementById("title-overlay");
+  const btnStageSelect = document.getElementById("btn-stage-select");
+  const titleStageDot = document.getElementById("title-stage-dot");
+  const titleStageLabel = document.getElementById("title-stage-label");
+  const titleGoldVal = document.getElementById("title-gold-val");
+  const titleMetaStrip = document.getElementById("title-meta-strip");
+  const btnStart = document.getElementById("btn-start");
+
+  const stageModal = document.getElementById("stage-modal");
+  const btnCloseStageModal = document.getElementById("btn-close-stage-modal");
+  const stageListEl = document.getElementById("stage-list");
+
   const victoryOverlay = document.getElementById("victory-overlay");
   const defeatOverlay = document.getElementById("defeat-overlay");
-  const btnStart = document.getElementById("btn-start");
-  const btnClaim = document.getElementById("btn-claim");
-  const btnNext = document.getElementById("btn-next");
+  const victoryMetaStrip = document.getElementById("victory-meta-strip");
+  const defeatMetaStrip = document.getElementById("defeat-meta-strip");
+  const btnNextStage = document.getElementById("btn-next-stage");
+  const btnVictoryHome = document.getElementById("btn-victory-home");
   const btnRetry = document.getElementById("btn-retry");
+  const btnDefeatHome = document.getElementById("btn-defeat-home");
 
-  // Three.js core
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+  victoryMetaStrip.innerHTML = titleMetaStrip.innerHTML;
+  defeatMetaStrip.innerHTML = titleMetaStrip.innerHTML;
+
+  // ---------------- Three.js Core Setup ----------------
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputEncoding = THREE.sRGBEncoding;
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0xe8b87d, 0.0165);
+  scene.background = new THREE.Color(0xe8b87d);
+  scene.fog = new THREE.Fog(0xe8b87d, 26, 98);
 
-  const camera = new THREE.PerspectiveCamera(48, 390 / 844, 0.1, 160);
-  camera.position.set(0, 10.4, 13.6);
-  camera.lookAt(0, 0.7, -9.5);
+  const camera = new THREE.PerspectiveCamera(46, 9 / 19.5, 0.5, 160);
+  camera.position.set(0, 10.2, 16.2);
+  camera.lookAt(0, 0.8, -7.5);
+
+  const hemiLight = new THREE.HemisphereLight(0xfff0d4, 0x7c5533, 1.05);
+  scene.add(hemiLight);
+  const dirLight = new THREE.DirectionalLight(0xfff2cf, 1.15);
+  dirLight.position.set(10, 22, 12);
+  scene.add(dirLight);
 
   function resize() {
-    const rect = shellEl.getBoundingClientRect();
-    const w = Math.max(1, Math.floor(rect.width));
-    const h = Math.max(1, Math.floor(rect.height));
+    const w = shellEl.clientWidth || 390;
+    const h = shellEl.clientHeight || 844;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
   }
-  resize();
   window.addEventListener("resize", resize);
+  resize();
 
-  // Sky gradient background texture
-  function createSkyTexture() {
-    const c = document.createElement("canvas");
-    c.width = 16;
-    c.height = 256;
-    const g = c.getContext("2d");
-    const grad = g.createLinearGradient(0, 0, 0, 256);
-    grad.addColorStop(0.0, "#7AA0C9");
-    grad.addColorStop(0.18, "#D4AE84");
-    grad.addColorStop(0.34, "#E8B87D");
-    grad.addColorStop(0.8, "#E8B87D");
-    grad.addColorStop(1.0, "#C9935B");
-    g.fillStyle = grad;
-    g.fillRect(0, 0, 16, 256);
-    const tex = new THREE.CanvasTexture(c);
-    tex.encoding = THREE.sRGBEncoding;
-    return tex;
-  }
-  scene.background = createSkyTexture();
+  // ---------------- Texture & Sprite Sheet Loader ----------------
+  const texLoader = new THREE.TextureLoader();
+  const textures = {};
+  const loadedImages = {};
 
-  // Lighting (60-30-10 Apocalyptic Cartoon Sunset)
-  const hemiLight = new THREE.HemisphereLight(0xa3c4f3, 0x6e5d4f, 0.92);
-  scene.add(hemiLight);
-
-  const dirLight = new THREE.DirectionalLight(0xfff4e0, 1.18);
-  dirLight.position.set(12, 22, 14);
-  scene.add(dirLight);
-  const rimLight = new THREE.DirectionalLight(0xffd27d, 0.85);
-  rimLight.position.set(-8, 10, -14);
-  scene.add(rimLight);
-  const frontFillLight = new THREE.DirectionalLight(0xcceeff, 0.65);
-  frontFillLight.position.set(4, 7, 14);
-  scene.add(frontFillLight);
-
-  // Shared procedural textures
-  function createBlobShadowTexture() {
-    const c = document.createElement("canvas");
-    c.width = 128;
-    c.height = 128;
-    const g = c.getContext("2d");
-    const rad = g.createRadialGradient(64, 64, 6, 64, 64, 58);
-    rad.addColorStop(0, "rgba(38, 24, 14, 0.62)");
-    rad.addColorStop(0.6, "rgba(38, 24, 14, 0.34)");
-    rad.addColorStop(1, "rgba(38, 24, 14, 0.0)");
-    g.fillStyle = rad;
-    g.fillRect(0, 0, 128, 128);
-    const tex = new THREE.CanvasTexture(c);
-    tex.encoding = THREE.sRGBEncoding;
-    return tex;
-  }
-  const blobShadowTex = createBlobShadowTexture();
-  const blobShadowGeo = new THREE.PlaneGeometry(1, 1);
-  blobShadowGeo.rotateX(-Math.PI / 2);
-
-  function makeBlobShadow(sx, sz) {
-    const mat = new THREE.MeshBasicMaterial({
-      map: blobShadowTex,
-      transparent: true,
-      depthWrite: false,
-      opacity: 0.9,
+  function loadTex(key, url) {
+    const t = texLoader.load(url, function (tex) {
+      loadedImages[key] = tex.image;
     });
-    const m = new THREE.Mesh(blobShadowGeo, mat);
-    m.scale.set(sx, 1, sz || sx);
-    m.position.y = 0.03;
-    return m;
+    t.encoding = THREE.sRGBEncoding;
+    textures[key] = t;
+    return t;
   }
 
-  function createRoadTexture() {
+  Object.keys(ASSETS).forEach(function (k) { loadTex(k, ASSETS[k]); });
+
+  function buildSheetFrameMaterials(url, frames, tintHex) {
+    const mats = [];
+    for (let i = 0; i < frames; i++) {
+      const idx = i;
+      const t = texLoader.load(url, function (tex) {
+        if (idx === 0) loadedImages[url] = tex.image;
+      });
+      t.encoding = THREE.sRGBEncoding;
+      t.repeat.set(1 / frames, 1);
+      t.offset.set(i / frames, 0);
+      t.minFilter = THREE.LinearFilter;
+      t.magFilter = THREE.LinearFilter;
+      const mat = new THREE.MeshBasicMaterial({
+        map: t,
+        transparent: true,
+        alphaTest: 0.14,
+        side: THREE.DoubleSide,
+        color: tintHex !== undefined ? tintHex : 0xffffff,
+      });
+      mats.push(mat);
+    }
+    return mats;
+  }
+
+  const heroFrameMats = buildSheetFrameMaterials(ASSETS.heroSheet, 4, 0xffffff);
+  const zombieFrameMats = buildSheetFrameMaterials(ASSETS.zombieSheet, 4, 0xffffff);
+  const zombieFlashMats = buildSheetFrameMaterials(ASSETS.zombieSheet, 4, 0xffffff);
+  zombieFlashMats.forEach(function (m) { m.color.setRGB(2.6, 2.6, 2.6); });
+  const bomberFrameMats = buildSheetFrameMaterials(ASSETS.zombieSheet, 4, 0x7aff45);
+
+  const bruteMat = new THREE.MeshBasicMaterial({ map: textures.brute, transparent: true, alphaTest: 0.14, side: THREE.DoubleSide });
+  const bruteFlashMat = new THREE.MeshBasicMaterial({ map: textures.brute, transparent: true, alphaTest: 0.14, side: THREE.DoubleSide, color: new THREE.Color(2.6, 2.6, 2.6) });
+
+  // ---------------- Procedural Stage Environment ----------------
+  function makeRoadTexture(theme) {
     const c = document.createElement("canvas");
     c.width = 512;
     c.height = 512;
     const g = c.getContext("2d");
 
-    // Warm matte asphalt base #5D5A55
-    g.fillStyle = "#5D5A55";
+    g.fillStyle = theme.roadColor;
     g.fillRect(0, 0, 512, 512);
 
-    // Subtle grit & asphalt speckle
-    for (let i = 0; i < 4200; i++) {
+    for (let i = 0; i < 1600; i++) {
       const x = Math.random() * 512;
       const y = Math.random() * 512;
-      const v = Math.random() > 0.5 ? "rgba(255,235,205,0.045)" : "rgba(25,20,16,0.065)";
-      g.fillStyle = v;
+      g.fillStyle = Math.random() > 0.5 ? "rgba(255,255,255,0.045)" : "rgba(0,0,0,0.08)";
       g.fillRect(x, y, 2 + Math.random() * 3, 2 + Math.random() * 3);
     }
 
-    // Subtle tire wear lanes
-    g.fillStyle = "rgba(38, 34, 30, 0.18)";
-    g.fillRect(88, 0, 62, 512);
-    g.fillRect(168, 0, 44, 512);
-    g.fillRect(300, 0, 44, 512);
-    g.fillRect(362, 0, 62, 512);
-
-    // Sand drifts along road edges
-    const leftSand = g.createLinearGradient(0, 0, 48, 0);
-    leftSand.addColorStop(0, "rgba(205, 158, 108, 0.65)");
-    leftSand.addColorStop(1, "rgba(205, 158, 108, 0)");
-    g.fillStyle = leftSand;
-    g.fillRect(0, 0, 48, 512);
-
-    const rightSand = g.createLinearGradient(512, 0, 464, 0);
-    rightSand.addColorStop(0, "rgba(205, 158, 108, 0.65)");
-    rightSand.addColorStop(1, "rgba(205, 158, 108, 0)");
-    g.fillStyle = rightSand;
-    g.fillRect(464, 0, 48, 512);
-
-    // Faded white shoulder lines
-    g.fillStyle = "rgba(244, 240, 230, 0.82)";
-    g.fillRect(26, 0, 10, 512);
-    g.fillRect(476, 0, 10, 512);
-
-    // Faded yellow #F5B700 dashed center divider
-    g.fillStyle = "#F5B700";
-    for (let y = 16; y < 512; y += 128) {
-      g.fillRect(249, y, 14, 72);
+    if (theme.propStyle === "frost") {
+      g.fillStyle = "rgba(180,235,255,0.14)";
+      for (let i = 0; i < 14; i++) {
+        g.fillRect(30 + Math.random() * 420, Math.random() * 512, 35 + Math.random() * 60, 8 + Math.random() * 14);
+      }
+    } else if (theme.propStyle === "lava") {
+      g.strokeStyle = "#FF6A00";
+      g.lineWidth = 5;
+      for (let i = 0; i < 5; i++) {
+        const y0 = i * 105 + 20;
+        g.beginPath();
+        g.moveTo(14, y0);
+        g.lineTo(52, y0 + 18);
+        g.lineTo(36, y0 + 42);
+        g.stroke();
+        g.beginPath();
+        g.moveTo(498, y0 + 30);
+        g.lineTo(458, y0 + 46);
+        g.lineTo(476, y0 + 70);
+        g.stroke();
+      }
+    } else if (theme.propStyle === "fortress") {
+      g.strokeStyle = "rgba(255,255,255,0.09)";
+      g.lineWidth = 3;
+      for (let y = 0; y < 512; y += 64) {
+        g.beginPath();
+        g.moveTo(0, y);
+        g.lineTo(512, y);
+        g.stroke();
+      }
     }
 
-    // Subtle cracks
-    g.strokeStyle = "rgba(35, 31, 28, 0.35)";
-    g.lineWidth = 2;
-    for (let i = 0; i < 6; i++) {
-      let sx = 60 + Math.random() * 392;
-      let sy = Math.random() * 512;
-      g.beginPath();
-      g.moveTo(sx, sy);
-      for (let k = 0; k < 4; k++) {
-        sx += (Math.random() - 0.5) * 34;
-        sy += 12 + Math.random() * 20;
-        g.lineTo(sx, sy);
-      }
-      g.stroke();
+    g.fillStyle = theme.edgeColor;
+    g.fillRect(14, 0, 12, 512);
+    g.fillRect(486, 0, 12, 512);
+
+    g.fillStyle = theme.lineColor;
+    for (let y = 16; y < 512; y += 96) {
+      g.fillRect(249, y, 14, 52);
     }
 
     const tex = new THREE.CanvasTexture(c);
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(1, 18);
+    tex.repeat.set(1, 14);
     tex.encoding = THREE.sRGBEncoding;
     return tex;
   }
 
-  function createDesertTexture() {
+  function makeGroundTexture(theme) {
     const c = document.createElement("canvas");
     c.width = 256;
     c.height = 256;
     const g = c.getContext("2d");
-    g.fillStyle = "#C69563";
+    g.fillStyle = theme.groundBase;
     g.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 1800; i++) {
-      g.fillStyle = Math.random() > 0.5 ? "rgba(255,228,185,0.08)" : "rgba(110,68,36,0.08)";
-      g.fillRect(Math.random() * 256, Math.random() * 256, 3 + Math.random() * 4, 2 + Math.random() * 3);
+    for (let i = 0; i < 420; i++) {
+      g.fillStyle = Math.random() > 0.45 ? theme.groundAccent : "rgba(255,255,255,0.08)";
+      g.globalAlpha = 0.25 + Math.random() * 0.3;
+      g.beginPath();
+      g.arc(Math.random() * 256, Math.random() * 256, 2 + Math.random() * 7, 0, Math.PI * 2);
+      g.fill();
     }
+    g.globalAlpha = 1;
     const tex = new THREE.CanvasTexture(c);
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(10, 14);
+    tex.repeat.set(16, 24);
     tex.encoding = THREE.sRGBEncoding;
     return tex;
   }
@@ -238,2139 +497,1867 @@
     c.width = 256;
     c.height = 256;
     const g = c.getContext("2d");
-    g.fillStyle = "#8B5A2B";
+    g.fillStyle = "#B87435";
     g.fillRect(0, 0, 256, 256);
-    // Planks
-    for (let y = 0; y < 256; y += 52) {
-      g.fillStyle = y % 104 === 0 ? "#7E5024" : "#966332";
-      g.fillRect(0, y, 256, 48);
-      g.fillStyle = "#4A2C12";
-      g.fillRect(0, y + 48, 256, 4);
-    }
-    // Diagonal brace
+    g.fillStyle = "#9D5F26";
+    for (let y = 0; y < 256; y += 44) g.fillRect(0, y, 256, 7);
     g.strokeStyle = "#6E421B";
     g.lineWidth = 18;
     g.beginPath();
     g.moveTo(22, 22);
     g.lineTo(234, 234);
     g.stroke();
-
-    // Gold metal bevel frame #FFD700
     g.strokeStyle = "#FFD700";
-    g.lineWidth = 20;
+    g.lineWidth = 18;
     g.strokeRect(10, 10, 236, 236);
-    g.strokeStyle = "#9C6500";
-    g.lineWidth = 4;
-    g.strokeRect(20, 20, 216, 216);
-
-    // Corner rivets
-    g.fillStyle = "#FFF4B0";
-    for (const [rx, ry] of [[24, 24], [232, 24], [24, 232], [232, 232]]) {
-      g.beginPath();
-      g.arc(rx, ry, 6, 0, Math.PI * 2);
-      g.fill();
-    }
     const tex = new THREE.CanvasTexture(c);
     tex.encoding = THREE.sRGBEncoding;
     return tex;
   }
 
-  const roadTex = createRoadTexture();
-  const desertTex = createDesertTexture();
-  const woodCrateTex = createWoodCrateSideTexture();
-
-  // Highway & Wasteland ground
-  const roadMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(9.6, 190),
-    new THREE.MeshLambertMaterial({ map: roadTex })
-  );
-  roadMesh.rotation.x = -Math.PI / 2;
-  roadMesh.position.set(0, 0, -76);
-  scene.add(roadMesh);
-
-  const desertMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(180, 220),
-    new THREE.MeshLambertMaterial({ map: desertTex })
-  );
-  desertMesh.rotation.x = -Math.PI / 2;
-  desertMesh.position.set(0, -0.05, -86);
-  scene.add(desertMesh);
-
-  // Scrolling Guardrails + Abandoned Rusted Cars
-  const propsGroup = new THREE.Group();
-  scene.add(propsGroup);
-  const scrollProps = [];
-
-  const railMat = new THREE.MeshLambertMaterial({ color: 0xb8aea2 });
-  const postMat = new THREE.MeshLambertMaterial({ color: 0x5c534c });
-  const hazardMat = new THREE.MeshLambertMaterial({ color: 0xe6a100 });
-  const rustCarMat = new THREE.MeshLambertMaterial({ color: 0x8c4a32 });
-  const milCarMat = new THREE.MeshLambertMaterial({ color: 0x4e6151 });
-  const glassMat = new THREE.MeshLambertMaterial({ color: 0x262f38 });
-  const wheelMat = new THREE.MeshLambertMaterial({ color: 0x22201e });
-
-  function buildGuardrailPair(zPos) {
-    const g = new THREE.Group();
-    for (const side of [-1, 1]) {
-      const x = side * 5.05;
-      const beam = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.42, 7.6), railMat);
-      beam.position.set(x, 0.72, 0);
-      g.add(beam);
-
-      const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.14, 1.4), hazardMat);
-      stripe.position.set(x, 0.72, 0);
-      g.add(stripe);
-
-      for (const pz of [-2.8, 2.8]) {
-        const post = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.95, 0.26), postMat);
-        post.position.set(x, 0.47, pz);
-        g.add(post);
-      }
-    }
-    g.position.z = zPos;
-    propsGroup.add(g);
-    scrollProps.push({ obj: g, wrapZ: 16, resetZ: -104 });
-  }
-
-  for (let z = 12; z >= -100; z -= 8) {
-    buildGuardrailPair(z);
-  }
-
-  function buildAbandonedCar(isRust) {
-    const car = new THREE.Group();
-    const bodyMat = isRust ? rustCarMat : milCarMat;
-    const body = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.85, 3.8), bodyMat);
-    body.position.y = 0.72;
-    car.add(body);
-
-    const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.68, 1.95), bodyMat);
-    cabin.position.set(0, 1.38, -0.15);
-    car.add(cabin);
-
-    const wind = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.46, 2.02), glassMat);
-    wind.position.set(0, 1.38, -0.15);
-    car.add(wind);
-
-    for (const [wx, wz] of [[-0.96, 1.15], [0.96, 1.15], [-0.96, -1.15], [0.96, -1.15]]) {
-      const w = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.28, 10), wheelMat);
-      w.rotation.z = Math.PI / 2;
-      w.position.set(wx, 0.36, wz);
-      car.add(w);
-    }
-    const sh = makeBlobShadow(3.0, 4.8);
-    car.add(sh);
-    return car;
-  }
-
-  for (let i = 0; i < 12; i++) {
-    const side = i % 2 === 0 ? -1 : 1;
-    const car = buildAbandonedCar(i % 3 !== 0);
-    car.position.set(side * (7.2 + (i % 3) * 1.1), 0, -i * 10 - 4);
-    car.rotation.y = side * (0.28 + (i % 3) * 0.22);
-    propsGroup.add(car);
-    scrollProps.push({ obj: car, wrapZ: 18, resetZ: -102 });
-  }
-
-  // Load 8 Real PNG Sprite Textures + White Hit-Flash Silhouettes
-  const loadedTextures = {};
-  const whiteTextures = {};
-  const aspectRatios = {};
-  let assetsLoadedCount = 0;
-  const totalAssets = Object.keys(ASSETS).length;
-
-  function makeWhiteSilhouetteTexture(img) {
+  function createHazardTexture() {
     const c = document.createElement("canvas");
-    c.width = img.width;
-    c.height = img.height;
+    c.width = 256;
+    c.height = 128;
     const g = c.getContext("2d");
-    g.drawImage(img, 0, 0);
-    g.globalCompositeOperation = "source-in";
-    g.fillStyle = "#FFFFFF";
-    g.fillRect(0, 0, c.width, c.height);
-    const tex = new THREE.CanvasTexture(c);
-    tex.encoding = THREE.sRGBEncoding;
-    return tex;
-  }
-
-  const texLoader = new THREE.TextureLoader();
-  Object.entries(ASSETS).forEach(([key, url]) => {
-    texLoader.load(url, (tex) => {
-      tex.encoding = THREE.sRGBEncoding;
-      tex.minFilter = THREE.LinearMipmapLinearFilter;
-      tex.magFilter = THREE.LinearFilter;
-      loadedTextures[key] = tex;
-      if (tex.image) {
-        aspectRatios[key] = tex.image.width / Math.max(1, tex.image.height);
-        whiteTextures[key] = makeWhiteSilhouetteTexture(tex.image);
-      } else {
-        aspectRatios[key] = 1;
-      }
-      assetsLoadedCount++;
-      onTextureReady(key);
-    });
-  });
-
-  function createBillboardSprite(key, height) {
-    const aspect = aspectRatios[key] || 0.85;
-    const mat = new THREE.SpriteMaterial({
-      map: loadedTextures[key] || null,
-      transparent: true,
-      alphaTest: 0.04,
-      depthWrite: false,
-    });
-    const sp = new THREE.Sprite(mat);
-    sp.scale.set(height * aspect, height, 1);
-    sp.center.set(0.5, 0.04); // anchor near feet!
-    return sp;
-  }
-
-  // Squad container & visual formation
-
-  // =========================================================
-  // TRUE 3D SKELETAL ANIMATED .GLB CHARACTER MODEL MANAGER
-  // =========================================================
-  const MODEL_URLS = {
-    soldier: "models/soldier.glb",
-    zombie: "models/zombie.glb",
-    brute: "models/brute.glb",
-    boss: "models/boss.glb",
-  };
-  const SOLDIER_WEAPON_NODES = [
-    "AK", "GrenadeLauncher", "Knife_1", "Knife_2", "Pistol",
-    "Revolver", "Revolver_Small", "RocketLauncher", "ShortCannon",
-    "Shotgun", "Shovel", "SMG", "Sniper", "Sniper_2",
-  ];
-  const TIER_WEAPON_NODE = {
-    1: "AK",
-    2: "Shotgun",
-    3: "ShortCannon",
-    4: "RocketLauncher",
-  };
-
-  const glbLoader = new THREE.GLTFLoader();
-  const glbTemplates = {};
-  let modelsLoadedCount = 0;
-  const totalModels = Object.keys(MODEL_URLS).length;
-
-  // Reusable zombie 3D rig pools (zero GC spikes during 99-zombie horde)
-  const zombiePool = { walker: [], brute: [] };
-  const MAX_POOL = { walker: 36, brute: 12 };
-
-  function makeHazardStripeTexture() {
-    const c = document.createElement("canvas");
-    c.width = 64;
-    c.height = 64;
-    const g = c.getContext("2d");
-    g.fillStyle = "#FFC800";
-    g.fillRect(0, 0, 64, 64);
-    g.fillStyle = "#1B1E23";
-    for (let i = -64; i < 128; i += 20) {
+    g.fillStyle = "#FFD700";
+    g.fillRect(0, 0, 256, 128);
+    g.fillStyle = "#1B1B1B";
+    for (let x = -128; x < 384; x += 48) {
       g.beginPath();
-      g.moveTo(i, 0);
-      g.lineTo(i + 10, 0);
-      g.lineTo(i - 54, 64);
-      g.lineTo(i - 64, 64);
+      g.moveTo(x, 0);
+      g.lineTo(x + 24, 0);
+      g.lineTo(x - 16, 128);
+      g.lineTo(x - 40, 128);
       g.closePath();
       g.fill();
     }
     const tex = new THREE.CanvasTexture(c);
     tex.encoding = THREE.sRGBEncoding;
-    tex.wrapS = THREE.RepeatWrapping;
-    tex.wrapT = THREE.RepeatWrapping;
     return tex;
   }
-  const hazardTex = makeHazardStripeTexture();
 
-  function pickClip(clips, preferredNames) {
-    if (!clips || !clips.length) return null;
-    for (const name of preferredNames) {
-      const exact = clips.find((c) => c.name === name);
-      if (exact) return exact;
-      const ci = clips.find((c) => c.name.toLowerCase() === name.toLowerCase());
-      if (ci) return ci;
+  const woodCrateTex = createWoodCrateSideTexture();
+  const hazardTex = createHazardTexture();
+
+  let roadTex = null;
+  let groundTex = null;
+  const roadMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+  const groundMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+
+  const roadMesh = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 190), roadMat);
+  roadMesh.rotation.x = -Math.PI / 2;
+  roadMesh.position.set(0, 0, -76);
+  scene.add(roadMesh);
+
+  const groundMesh = new THREE.Mesh(new THREE.PlaneGeometry(180, 220), groundMat);
+  groundMesh.rotation.x = -Math.PI / 2;
+  groundMesh.position.set(0, -0.05, -86);
+  scene.add(groundMesh);
+
+  const propsGroup = new THREE.Group();
+  scene.add(propsGroup);
+  let scrollProps = [];
+
+  const AMBIENT_COUNT = 90;
+  const ambientGeo = new THREE.BufferGeometry();
+  const ambientPositions = new Float32Array(AMBIENT_COUNT * 3);
+  for (let i = 0; i < AMBIENT_COUNT; i++) {
+    ambientPositions[i * 3] = (Math.random() - 0.5) * 26;
+    ambientPositions[i * 3 + 1] = 0.5 + Math.random() * 14;
+    ambientPositions[i * 3 + 2] = -60 + Math.random() * 75;
+  }
+  ambientGeo.setAttribute("position", new THREE.BufferAttribute(ambientPositions, 3));
+  const ambientMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.28, transparent: true, opacity: 0.65 });
+  const ambientPoints = new THREE.Points(ambientGeo, ambientMat);
+  scene.add(ambientPoints);
+
+  function rebuildPropsForTheme(theme) {
+    while (propsGroup.children.length > 0) {
+      propsGroup.remove(propsGroup.children[0]);
     }
-    return clips[0];
-  }
+    scrollProps = [];
+    const style = theme.propStyle;
 
-  function normalizeModelTemplate(gltf, targetHeight) {
-    const root = gltf.scene;
-    root.updateMatrixWorld(true);
-    const box = new THREE.Box3().setFromObject(root);
-    const size = new THREE.Vector3();
-    box.getSize(size);
-    const rawH = Math.max(0.01, size.y);
-    const scaleFactor = targetHeight / rawH;
-    const yOffset = -box.min.y * scaleFactor;
-    return {
-      scene: root,
-      animations: gltf.animations || [],
-      scaleFactor,
-      yOffset,
-    };
-  }
+    const railColor = style === "frost" ? 0xcceeff : style === "neon" ? 0x00f0ff : style === "lava" ? 0x4d342d : style === "fortress" ? 0x524c5c : 0xb8aea2;
+    const postColor = style === "neon" ? 0xff2e93 : style === "lava" ? 0xff6a00 : style === "fortress" ? 0xffd700 : 0x5c534c;
+    const railMat = style === "neon" ? new THREE.MeshBasicMaterial({ color: railColor }) : new THREE.MeshLambertMaterial({ color: railColor });
+    const postMat = (style === "neon" || style === "lava") ? new THREE.MeshBasicMaterial({ color: postColor }) : new THREE.MeshLambertMaterial({ color: postColor });
 
-  Object.entries(MODEL_URLS).forEach(([key, url]) => {
-    const targetH = key === "boss" ? 5.0 : key === "brute" ? 2.25 : key === "soldier" ? 1.68 : 1.62;
-    glbLoader.load(
-      url,
-      (gltf) => {
-        glbTemplates[key] = normalizeModelTemplate(gltf, targetH);
-        modelsLoadedCount++;
-        if (key === "soldier") {
-          rebuildSquadModels();
+    for (let i = 0; i < 16; i++) {
+      const z = 12 - i * 9.5;
+      const g = new THREE.Group();
+      g.position.z = z;
+
+      for (const side of [-1, 1]) {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.34, 9.5), railMat);
+        rail.position.set(side * 4.95, 0.45, 0);
+        g.add(rail);
+
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.9, 0.24), postMat);
+        post.position.set(side * 5.05, 0.45, 0);
+        g.add(post);
+
+        if (style === "neon") {
+          const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.32, 6.2, 0.32), new THREE.MeshLambertMaterial({ color: 0x202642 }));
+          pillar.position.set(side * 5.4, 3.1, 0);
+          g.add(pillar);
+          const strip = new THREE.Mesh(new THREE.BoxGeometry(0.14, 5.2, 0.14), new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xff2e93 : 0x00f0ff }));
+          strip.position.set(side * 5.2, 3.1, 0);
+          g.add(strip);
+        } else if (style === "frost" && i % 2 === 0) {
+          const crystal = new THREE.Mesh(new THREE.ConeGeometry(0.85, 3.4, 5), new THREE.MeshLambertMaterial({ color: 0x8be4ff }));
+          crystal.position.set(side * (6.8 + (i % 3) * 0.7), 1.6, 0);
+          crystal.rotation.z = side * -0.18;
+          g.add(crystal);
+        } else if (style === "lava" && i % 2 === 0) {
+          const rock = new THREE.Mesh(new THREE.ConeGeometry(1.1, 3.8, 6), new THREE.MeshLambertMaterial({ color: 0x2c1c1c }));
+          rock.position.set(side * (6.9 + (i % 2) * 0.9), 1.8, 0);
+          g.add(rock);
+          const glow = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.25, 1.2), new THREE.MeshBasicMaterial({ color: 0xff5500 }));
+          glow.position.set(side * 6.5, 0.15, 0);
+          g.add(glow);
+        } else if (style === "fortress" && i % 2 === 0) {
+          const pylon = new THREE.Mesh(new THREE.BoxGeometry(0.9, 4.4, 0.9), new THREE.MeshLambertMaterial({ color: 0x3b3847 }));
+          pylon.position.set(side * 6.2, 2.2, 0);
+          g.add(pylon);
+          const beacon = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.4, 0.5), new THREE.MeshBasicMaterial({ color: 0xffd700 }));
+          beacon.position.set(side * 6.2, 4.55, 0);
+          g.add(beacon);
+        } else if (style === "wasteland" && i % 3 === 0) {
+          const car = new THREE.Group();
+          const body = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.72, 3.4), new THREE.MeshLambertMaterial({ color: i % 2 === 0 ? 0x8c4a32 : 0x4e6151 }));
+          body.position.y = 0.42;
+          car.add(body);
+          const cab = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.56, 1.7), new THREE.MeshLambertMaterial({ color: 0x6b3a26 }));
+          cab.position.set(0, 0.98, -0.15);
+          car.add(cab);
+          car.position.set(side * 7.4, 0, 0);
+          car.rotation.y = side * 0.25;
+          g.add(car);
         }
-      },
-      undefined,
-      (err) => {
-        console.error("Failed to load GLB:", key, url, err);
       }
-    );
-  });
 
-  function applySoldierWeaponTier(model, tier) {
-    const activeNode = TIER_WEAPON_NODE[tier] || "AK";
-    model.traverse((child) => {
-      if (SOLDIER_WEAPON_NODES.includes(child.name)) {
-        child.visible = child.name === activeNode;
-        if (child.visible && child.isMesh && child.material) {
-          if (tier === 3) {
-            child.material = child.material.clone();
-            child.material.color.setHex(0xffaa22);
-            child.material.emissive.setHex(0x441a00);
-            child.material.emissiveIntensity = 0.5;
-          } else if (tier === 4) {
-            child.material = child.material.clone();
-            child.material.color.setHex(0x38f3ff);
-            child.material.emissive.setHex(0x00a8ff);
-            child.material.emissiveIntensity = 0.85;
-          }
-        }
-      }
-    });
-  }
-
-  function createSoldierRig(phaseIdx) {
-    const tpl = glbTemplates.soldier;
-    if (!tpl) return null;
-    const model = THREE.SkeletonUtils.clone(tpl.scene);
-    model.scale.setScalar(tpl.scaleFactor);
-    model.position.y = tpl.yOffset;
-    // Face strictly away from camera (-Z, aiming straight up the highway!)
-    model.rotation.y = Math.PI;
-
-    model.traverse((child) => {
-      if (child.isMesh) {
-        child.frustumCulled = false;
-        const mats = Array.isArray(child.material) ? child.material : [child.material];
-        const clonedMats = mats.map((m) => {
-          if (!m) return m;
-          const nm = m.clone();
-          const mn = (nm.name || "").toLowerCase();
-          if (mn.includes("character_main")) {
-            nm.color.setHex(0x1452cc); // Crisp royal-blue tactical armor
-            nm.roughness = 0.46;
-            nm.metalness = 0.34;
-          } else if (mn.includes("pants")) {
-            nm.color.setHex(0x182b49);
-            nm.roughness = 0.65;
-          } else if (mn === "red") {
-            nm.color.setHex(0x00f0ff); // Glowing cyan visor / accents
-            nm.emissive.setHex(0x00c8ff);
-            nm.emissiveIntensity = 0.9;
-          } else if (mn.includes("darkgrey")) {
-            nm.color.setHex(0x28364a);
-          }
-          return nm;
-        });
-        child.material = Array.isArray(child.material) ? clonedMats : clonedMats[0];
-      }
-    });
-
-    applySoldierWeaponTier(model, weaponTier);
-
-    const mixer = new THREE.AnimationMixer(model);
-    const clip = pickClip(tpl.animations, ["Run_Shoot", "Run_Gun", "Run", "Idle_Shoot"]);
-    let action = null;
-    if (clip) {
-      action = mixer.clipAction(clip);
-      action.timeScale = 1.25;
-      action.play();
-      action.time = ((phaseIdx * 0.27) % 1) * clip.duration;
-      mixer.update(0);
-    }
-    return { model, mixer, action };
-  }
-
-  function createZombieRig(type) {
-    const isBrute = type === "brute";
-    const tpl = glbTemplates[isBrute ? "brute" : "zombie"];
-    if (!tpl) return null;
-
-    const model = THREE.SkeletonUtils.clone(tpl.scene);
-    model.scale.setScalar(tpl.scaleFactor);
-    model.position.y = tpl.yOffset;
-    // Face straight toward the camera (+Z, charging down the highway!)
-    model.rotation.y = 0;
-
-    const materials = [];
-    const origEmissives = [];
-    const origIntensities = [];
-
-    model.traverse((child) => {
-      if (isBrute && child.name === "Orc_Weapon") {
-        child.visible = false;
-      }
-      if (child.isMesh) {
-        child.frustumCulled = false;
-        const mats = Array.isArray(child.material) ? child.material : [child.material];
-        const cloned = mats.map((m) => {
-          if (!m) return m;
-          const nm = m.clone();
-          if (isBrute) {
-            nm.color.multiply(new THREE.Color(0.88, 1.12, 0.72));
-            nm.emissive.setHex(0x132b0a);
-            nm.emissiveIntensity = 0.35;
-          } else {
-            nm.emissive.setHex(0x102808);
-            nm.emissiveIntensity = 0.3;
-          }
-          materials.push(nm);
-          origEmissives.push(nm.emissive.getHex());
-          origIntensities.push(nm.emissiveIntensity);
-          return nm;
-        });
-        child.material = Array.isArray(child.material) ? cloned : cloned[0];
-      }
-    });
-
-    // Add chunky yellow-black hazard shoulder armor pads for Zombie Brute
-    const wrapper = new THREE.Group();
-    wrapper.add(model);
-    if (isBrute) {
-      const padMat = new THREE.MeshStandardMaterial({
-        map: hazardTex,
-        roughness: 0.4,
-        metalness: 0.35,
-      });
-      const padGeo = new THREE.BoxGeometry(0.46, 0.36, 0.52);
-      const padL = new THREE.Mesh(padGeo, padMat);
-      padL.position.set(-0.68, 1.56, 0.04);
-      padL.rotation.z = 0.28;
-      const padR = new THREE.Mesh(padGeo, padMat);
-      padR.position.set(0.68, 1.56, 0.04);
-      padR.rotation.z = -0.28;
-      wrapper.add(padL, padR);
-      materials.push(padMat);
-      origEmissives.push(0x000000);
-      origIntensities.push(0);
-    }
-
-    const mixer = new THREE.AnimationMixer(model);
-    const clip = pickClip(tpl.animations, ["Run", "run", "Walk", "walk"]);
-    let action = null;
-    if (clip) {
-      action = mixer.clipAction(clip);
-      action.timeScale = isBrute ? 0.92 + Math.random() * 0.2 : 1.15 + Math.random() * 0.35;
-      action.play();
-      action.time = Math.random() * clip.duration;
-      mixer.update(0);
-    }
-
-    return { wrapper, model, mixer, action, materials, origEmissives, origIntensities };
-  }
-
-  function acquireZombieRig(type) {
-    const pool = zombiePool[type];
-    if (pool && pool.length > 0) {
-      const rig = pool.pop();
-      // Randomize phase on reuse so no two zombies move in lockstep
-      if (rig.action) {
-        const dur = rig.action.getClip().duration || 1;
-        rig.action.time = Math.random() * dur;
-        rig.mixer.update(0);
-      }
-      resetRigFlash(rig);
-      return rig;
-    }
-    return createZombieRig(type);
-  }
-
-  function releaseZombieRig(type, rig) {
-    if (!rig) return;
-    resetRigFlash(rig);
-    const pool = zombiePool[type];
-    if (pool && pool.length < (MAX_POOL[type] || 20)) {
-      pool.push(rig);
+      propsGroup.add(g);
+      scrollProps.push(g);
     }
   }
 
-  function setRigHitFlash(rig) {
-    if (!rig || !rig.materials) return;
-    for (let i = 0; i < rig.materials.length; i++) {
-      const m = rig.materials[i];
-      if (m && m.emissive) {
-        m.emissive.setHex(0xffffff);
-        m.emissiveIntensity = 0.92;
-      }
-    }
+  let currentTheme = STAGES[0].theme;
+  function applyStageTheme(stage) {
+    currentTheme = stage.theme;
+    scene.background = new THREE.Color(currentTheme.skyBg);
+    scene.fog = new THREE.Fog(currentTheme.fogColor, currentTheme.fogNear, currentTheme.fogFar);
+    hemiLight.color.setHex(currentTheme.hemiSky);
+    hemiLight.groundColor.setHex(currentTheme.hemiGround);
+    dirLight.color.setHex(currentTheme.dirColor);
+    dirLight.intensity = currentTheme.dirInt;
+
+    if (roadTex) roadTex.dispose();
+    if (groundTex) groundTex.dispose();
+    roadTex = makeRoadTexture(currentTheme);
+    groundTex = makeGroundTexture(currentTheme);
+    roadMat.map = roadTex;
+    roadMat.needsUpdate = true;
+    groundMat.map = groundTex;
+    groundMat.needsUpdate = true;
+
+    ambientMat.color.setHex(currentTheme.particleColor);
+    ambientMat.size = currentTheme.particleStyle === "snow" ? 0.34 : currentTheme.particleStyle === "ember" ? 0.32 : 0.24;
+    rebuildPropsForTheme(currentTheme);
   }
 
-  function resetRigFlash(rig) {
-    if (!rig || !rig.materials) return;
-    for (let i = 0; i < rig.materials.length; i++) {
-      const m = rig.materials[i];
-      if (m && m.emissive) {
-        m.emissive.setHex(rig.origEmissives[i]);
-        m.emissiveIntensity = rig.origIntensities[i];
-      }
-    }
+  // ---------------- Shared Geometries & Canvas Label Helper ----------------
+  const shadowGeo = new THREE.CircleGeometry(0.46, 14);
+  const shadowMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.34, depthWrite: false });
+  const trooperGeo = new THREE.PlaneGeometry(1.30, 1.62);
+  const zombieGeo = new THREE.PlaneGeometry(1.12, 1.40);
+  const bruteGeo = new THREE.PlaneGeometry(1.85, 1.95);
+  const bulletGeo = new THREE.SphereGeometry(0.16, 7, 7);
+  const sparkGeo = new THREE.BoxGeometry(0.18, 0.18, 0.18);
+
+  function createTextPlane(w, h, drawFn) {
+    const c = document.createElement("canvas");
+    c.width = 256;
+    c.height = 128;
+    const g = c.getContext("2d");
+    drawFn(g, 256, 128);
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false });
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+    return { mesh: mesh, canvas: c, ctx: g, tex: tex };
   }
 
-  function createBossRig() {
-    const tpl = glbTemplates.boss;
-    if (!tpl) return null;
-    const model = THREE.SkeletonUtils.clone(tpl.scene);
-    model.scale.setScalar(tpl.scaleFactor);
-    model.position.y = tpl.yOffset;
-    // Face straight toward the camera (+Z)!
-    model.rotation.y = 0;
-
-    const materials = [];
-    const origEmissives = [];
-    const origIntensities = [];
-
-    const goldMat = new THREE.MeshStandardMaterial({
-      color: 0xffb800,
-      metalness: 0.72,
-      roughness: 0.22,
-      emissive: 0x6a2e00,
-      emissiveIntensity: 0.65,
-    });
-    materials.push(goldMat);
-    origEmissives.push(0x6a2e00);
-    origIntensities.push(0.65);
-
-    model.traverse((child) => {
-      if (child.name === "Trident") {
-        child.visible = false;
-      }
-      if (child.isMesh) {
-        child.frustumCulled = false;
-        child.material = goldMat;
-      }
-    });
-
-    // Attach glowing golden 3D crystal spikes on shoulders & upper back
-    const wrapper = new THREE.Group();
-    wrapper.add(model);
-
-    const crystalMat = new THREE.MeshStandardMaterial({
-      color: 0xfff078,
-      metalness: 0.35,
-      roughness: 0.15,
-      emissive: 0xffa600,
-      emissiveIntensity: 1.0,
-    });
-    materials.push(crystalMat);
-    origEmissives.push(0xffa600);
-    origIntensities.push(1.0);
-
-    const spikeConfigs = [
-      { x: -1.35, y: 3.65, z: -0.15, rx: -0.25, rz: 0.55, s: 1.05 },
-      { x: 1.35, y: 3.65, z: -0.15, rx: -0.25, rz: -0.55, s: 1.05 },
-      { x: -0.95, y: 4.15, z: -0.45, rx: -0.4, rz: 0.32, s: 0.9 },
-      { x: 0.95, y: 4.15, z: -0.45, rx: -0.4, rz: -0.32, s: 0.9 },
-      { x: 0.0, y: 4.45, z: -0.55, rx: -0.35, rz: 0.0, s: 1.15 },
-    ];
-    const crystalGeo = new THREE.ConeGeometry(0.28, 1.35, 5);
-    spikeConfigs.forEach((sc) => {
-      const spike = new THREE.Mesh(crystalGeo, crystalMat);
-      spike.position.set(sc.x, sc.y, sc.z);
-      spike.rotation.set(sc.rx, 0, sc.rz);
-      spike.scale.setScalar(sc.s);
-      wrapper.add(spike);
-    });
-
-    const mixer = new THREE.AnimationMixer(model);
-    const clip = pickClip(tpl.animations, ["Run", "Punch", "Idle"]);
-    let action = null;
-    if (clip) {
-      action = mixer.clipAction(clip);
-      action.timeScale = 0.72;
-      action.play();
-      mixer.update(0);
-    }
-
-    return { wrapper, model, mixer, action, materials, origEmissives, origIntensities };
-  }
-
-    const squadGroup = new THREE.Group();
-  squadGroup.position.set(0, 0, 1.8);
+  // ---------------- Dynamic World Groups ----------------
+  const entityGroup = new THREE.Group();
+  scene.add(entityGroup);
+  const squadGroup = new THREE.Group();
   scene.add(squadGroup);
+  const fxGroup = new THREE.Group();
+  scene.add(fxGroup);
 
-  const squadSoldiers = [];
-  const MAX_RENDERED_SOLDIERS = 18;
-
-  // Floating squad count badge sprite
-  const squadBadgeCanvas = document.createElement("canvas");
-  squadBadgeCanvas.width = 256;
-  squadBadgeCanvas.height = 96;
-  const squadBadgeTex = new THREE.CanvasTexture(squadBadgeCanvas);
-  squadBadgeTex.encoding = THREE.sRGBEncoding;
-  const squadBadgeSprite = new THREE.Sprite(
-    new THREE.SpriteMaterial({ map: squadBadgeTex, transparent: true, depthTest: false })
-  );
-  squadBadgeSprite.scale.set(2.2, 0.82, 1);
-  squadBadgeSprite.position.set(0, 2.55, 0.2);
-  squadBadgeSprite.renderOrder = 25;
-  squadGroup.add(squadBadgeSprite);
-
-  // Thunder Crown aura & floating crown sprite on squad
-  const crownAuraRing = new THREE.Mesh(
-    new THREE.RingGeometry(1.15, 1.55, 32),
-    new THREE.MeshBasicMaterial({ color: 0xffe44d, transparent: true, opacity: 0.75, side: THREE.DoubleSide, depthWrite: false })
-  );
-  crownAuraRing.rotation.x = -Math.PI / 2;
-  crownAuraRing.position.y = 0.08;
-  crownAuraRing.visible = false;
-  squadGroup.add(crownAuraRing);
-
-  const squadCrownSprite = createBillboardSprite("crown", 0.95);
-  squadCrownSprite.position.set(0, 2.95, 0);
-  squadCrownSprite.visible = false;
-  squadGroup.add(squadCrownSprite);
+  const squadBadge = createTextPlane(1.7, 0.72, function () {});
+  squadBadge.mesh.position.set(0, 2.35, 2.6);
+  squadBadge.mesh.renderOrder = 25;
+  scene.add(squadBadge.mesh);
 
   function updateSquadBadge(count) {
-    const g = squadBadgeCanvas.getContext("2d");
-    g.clearRect(0, 0, 256, 96);
-    // Pill background
-    g.fillStyle = "rgba(18, 28, 46, 0.86)";
-    g.strokeStyle = "#5CE8FF";
-    g.lineWidth = 6;
-    roundRect(g, 36, 14, 184, 68, 34);
+    const g = squadBadge.ctx;
+    g.clearRect(0, 0, 256, 128);
+    g.fillStyle = "rgba(12, 22, 42, 0.85)";
+    g.strokeStyle = "#00E5FF";
+    g.lineWidth = 7;
+    g.beginPath();
+    g.roundRect(42, 22, 172, 82, 41);
     g.fill();
     g.stroke();
-
-    g.font = "900 44px 'PingFang SC', 'Microsoft YaHei', sans-serif";
+    g.fillStyle = "#FFFFFF";
+    g.font = "900 54px sans-serif";
     g.textAlign = "center";
     g.textBaseline = "middle";
-    g.fillStyle = "#FFFFFF";
-    g.fillText("×" + count, 128, 50);
-    squadBadgeTex.needsUpdate = true;
+    g.fillText(String(count), 128, 65);
+    squadBadge.tex.needsUpdate = true;
   }
 
-  function roundRect(ctx, x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
-    ctx.closePath();
-  }
+  const muzzleMat = new THREE.MeshBasicMaterial({ color: 0xffe44d, transparent: true, opacity: 0.0 });
+  const muzzleFlash = new THREE.Mesh(new THREE.SphereGeometry(0.32, 8, 8), muzzleMat);
+  muzzleFlash.position.set(0, 0.92, 1.6);
+  scene.add(muzzleFlash);
 
-  // Hex/spiral offsets for tight squad formation
-  const formationOffsets = [{ x: 0, z: 0 }];
-  for (let ring = 1; ring <= 4; ring++) {
-    const count = ring * 6;
-    const rad = ring * 0.56;
-    for (let i = 0; i < count; i++) {
-      const ang = (i / count) * Math.PI * 2 + ring * 0.3;
-      formationOffsets.push({
-        x: Math.cos(ang) * rad * 1.05,
-        z: Math.sin(ang) * rad * 0.72,
-      });
-    }
-  }
-
-  function syncSquadVisuals(count) {
-    const target = Math.min(MAX_RENDERED_SOLDIERS, Math.max(0, count));
-    while (squadSoldiers.length < target) {
-      const idx = squadSoldiers.length;
-      const off = formationOffsets[idx] || { x: (Math.random() - 0.5) * 2.2, z: (Math.random() - 0.5) * 1.5 };
-      const holder = new THREE.Group();
-      holder.position.set(off.x, 0, off.z);
-      const sh = makeBlobShadow(1.05, 0.85);
-      holder.add(sh);
-      const rig = createSoldierRig(idx);
-      if (rig) holder.add(rig.model);
-      squadGroup.add(holder);
-      squadSoldiers.push({ holder, rig, baseX: off.x, baseZ: off.z, phase: idx * 0.85 });
-    }
-    while (squadSoldiers.length > target) {
-      const rem = squadSoldiers.pop();
-      squadGroup.remove(rem.holder);
-    }
-    updateSquadBadge(count);
-  }
-
-  function rebuildSquadModels() {
-    squadSoldiers.forEach((s, idx) => {
-      if (!s.rig) {
-        const rig = createSoldierRig(idx);
-        if (rig) {
-          s.rig = rig;
-          s.holder.add(rig.model);
-        }
-      }
-    });
-  }
-
-  function updateSquadWeapons() {
-    squadSoldiers.forEach((s) => {
-      if (s.rig && s.rig.model) {
-        applySoldierWeaponTier(s.rig.model, weaponTier);
-      }
-    });
-  }
-
-  function onTextureReady(key) {
-    if (key === "crown") {
-      const asp = aspectRatios.crown || 1.08;
-      squadCrownSprite.material.map = loadedTextures.crown;
-      squadCrownSprite.material.needsUpdate = true;
-      squadCrownSprite.scale.set(0.95 * asp, 0.95, 1);
-    }
-  }
-
-  // Ion Laser Beam Mesh (Weapon Tier 4)
+  const laserCoreMat = new THREE.MeshBasicMaterial({ color: 0xfff8c4, transparent: true, opacity: 0.95 });
+  const laserGlowMat = new THREE.MeshBasicMaterial({ color: 0xffd500, transparent: true, opacity: 0.5 });
   const laserGroup = new THREE.Group();
-  const laserCoreGeo = new THREE.CylinderGeometry(0.14, 0.14, 1, 8);
-  laserCoreGeo.rotateX(Math.PI / 2);
-  const laserCore = new THREE.Mesh(
-    laserCoreGeo,
-    new THREE.MeshBasicMaterial({ color: 0xfff8b0, transparent: true, opacity: 0.95 })
-  );
-  const laserOuterGeo = new THREE.CylinderGeometry(0.38, 0.38, 1, 10);
-  laserOuterGeo.rotateX(Math.PI / 2);
-  const laserOuter = new THREE.Mesh(
-    laserOuterGeo,
-    new THREE.MeshBasicMaterial({ color: 0xffc800, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false })
-  );
-  const laserCyanGeo = new THREE.CylinderGeometry(0.24, 0.24, 1, 8);
-  laserCyanGeo.rotateX(Math.PI / 2);
-  const laserCyan = new THREE.Mesh(
-    laserCyanGeo,
-    new THREE.MeshBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false })
-  );
-  laserGroup.add(laserOuter, laserCyan, laserCore);
+  const laserCore = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 1, 8), laserCoreMat);
+  laserCore.rotation.x = Math.PI / 2;
+  const laserGlow = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.38, 1, 8), laserGlowMat);
+  laserGlow.rotation.x = Math.PI / 2;
+  laserGroup.add(laserGlow, laserCore);
   laserGroup.visible = false;
   scene.add(laserGroup);
 
-  // Chain Lightning pool (Thunder Crown)
-  const lightningLines = [];
+  // ---------------- Game State ----------------
+  const PLAYER_Z = 2.6;
+  const ROAD_HALF = 3.95;
 
-  // Dynamic entity pools
-  const entitiesGroup = new THREE.Group();
-  scene.add(entitiesGroup);
+  const state = {
+    mode: "title",
+    stageIdx: Math.max(0, Math.min(STAGES.length - 1, (meta.selectedStage || 1) - 1)),
+    stageTime: 0,
+    runGold: 0,
+    kills: 0,
+    squadCount: 1,
+    maxSquad: 1,
+    weaponId: 1,
+    hasCrown: false,
+    playerX: 0,
+    targetX: 0,
+    playerVx: 0,
+    fireTimer: 0,
+    muzzleTimer: 0,
+    shakeTime: 0,
+    shakeMag: 0,
+    bossSpawned: false,
+    boss: null,
+    bossFightElapsed: 0,
+    waveIdx: 0,
+    waveTimer: 0,
+    hordeLeft: 0,
+    hordeSpawnTimer: 0,
+    climaxGateTimer: 0,
+    laserTimer: 0,
+    laserLen: 36,
+    laserX: 0,
+    animTime: 0,
+  };
 
-  let bullets = [];
+  let troopers = [];
   let crates = [];
   let gates = [];
+  let barricades = [];
   let zombies = [];
-  let particles = [];
-  let boss = null;
-  let hordeCounterSprite = null;
-  let hordeCounterCanvas = null;
-  let hordeCounterTex = null;
-  let hordeRemaining = 0;
+  let bullets = [];
+  let sparks = [];
+  let telegraphs = [];
 
-  // Game State
-  let gameState = "title"; // title | playing | victory | defeat
-  let currentStageIdx = 0;
-  let stageTime = 0;
-  let totalGold = 0;
-  let runGold = 0;
-  let kills = 0;
-  let squadCount = 3;
-  let maxSquad = 3;
-  let weaponTier = 1;
-  let fireRateBonus = 1.0;
-  let extraSpread = 0;
-  let hasCrown = false;
-  let crownTimer = 0;
-  let shootTimer = 0;
-  let recoilAmt = 0;
-  let screenShake = 0;
-  let slowMoTimer = 0;
-  let climaxTriggered = false;
-  let warningTimer = 0;
-  let gatesFlipped = 0;
-  let cratesBroken = 0;
-
-  // Player X control
-  let playerX = 0;
-  let targetX = 0;
-  const LANE_LIMIT = 3.7;
-  let dragging = false;
-  let dragStartClientX = 0;
-  let dragStartTargetX = 0;
-  const keys = { left: false, right: false };
-
-  // Input handlers
-  function onPointerDown(e) {
-    if (gameState !== "playing") return;
-    SoundFX.unlock();
-    dragging = true;
-    dragStartClientX = e.clientX;
-    dragStartTargetX = targetX;
-  }
-  function onPointerMove(e) {
-    if (!dragging || gameState !== "playing") return;
-    const rect = shellEl.getBoundingClientRect();
-    const dx = (e.clientX - dragStartClientX) / Math.max(1, rect.width);
-    targetX = THREE.MathUtils.clamp(dragStartTargetX + dx * 9.8, -LANE_LIMIT, LANE_LIMIT);
-  }
-  function onPointerUp() {
-    dragging = false;
+  function getStage() {
+    return STAGES[state.stageIdx] || STAGES[0];
   }
 
-  canvas.addEventListener("pointerdown", onPointerDown);
-  window.addEventListener("pointermove", onPointerMove);
-  window.addEventListener("pointerup", onPointerUp);
-  window.addEventListener("pointercancel", onPointerUp);
-
-  window.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = true;
-    if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = true;
-  });
-  window.addEventListener("keyup", (e) => {
-    if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = false;
-    if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = false;
-  });
-
-  btnMute.addEventListener("click", () => {
-    const m = SoundFX.toggleMute();
-    btnMute.textContent = m ? "🔇" : "🔊";
-  });
-
-  btnStart.addEventListener("click", () => {
-    SoundFX.unlock();
-    startStage(currentStageIdx);
-  });
-
-  btnClaim.addEventListener("click", () => {
-    SoundFX.unlock();
-    const st = STAGES[currentStageIdx];
-    if (!btnClaim.dataset.claimed) {
-      totalGold += st.bounty;
-      hudGold.textContent = String(totalGold + runGold);
-      btnClaim.dataset.claimed = "1";
-      btnClaim.textContent = "已领取 +" + st.bounty;
-      SoundFX.playGateFlip();
+  // ---------------- Squad Formation (Straight-Back 4-Frame Troopers) ----------------
+  let crownMesh = null;
+  function rebuildSquadVisuals() {
+    while (squadGroup.children.length > 0) {
+      squadGroup.remove(squadGroup.children[0]);
     }
-  });
+    troopers = [];
+    crownMesh = null;
 
-  btnNext.addEventListener("click", () => {
-    SoundFX.unlock();
-    currentStageIdx = (currentStageIdx + 1) % STAGES.length;
-    startStage(currentStageIdx);
-  });
+    const visualCount = Math.min(state.squadCount, 30);
+    for (let i = 0; i < visualCount; i++) {
+      let ox = 0;
+      let oz = 0;
+      if (i > 0) {
+        const ring = Math.floor((i - 1) / 6) + 1;
+        const posInRing = (i - 1) % 6;
+        const angle = (posInRing / 6) * Math.PI * 2 + ring * 0.48;
+        const rad = 0.42 + ring * 0.36;
+        ox = Math.cos(angle) * rad * 1.18;
+        oz = Math.sin(angle) * rad * 0.72;
+      }
 
-  btnRetry.addEventListener("click", () => {
-    SoundFX.unlock();
-    startStage(currentStageIdx);
-  });
+      const holder = new THREE.Group();
+      holder.position.set(ox, 0, oz);
 
-  // World -> Screen projection for crisp floating callouts
-  function spawnCallout(text, worldPos, styleClass = "") {
-    const v = worldPos.clone().project(camera);
-    const rect = shellEl.getBoundingClientRect();
-    const sx = THREE.MathUtils.clamp((v.x * 0.5 + 0.5) * rect.width, 64, rect.width - 64);
-    const sy = THREE.MathUtils.clamp((-v.y * 0.5 + 0.5) * rect.height, 90, rect.height - 110);
+      const shadow = new THREE.Mesh(shadowGeo, shadowMat);
+      shadow.rotation.x = -Math.PI / 2;
+      shadow.position.y = 0.03;
+      holder.add(shadow);
+
+      const mesh = new THREE.Mesh(trooperGeo, heroFrameMats[0]);
+      mesh.position.y = 0.72;
+      holder.add(mesh);
+
+      squadGroup.add(holder);
+      troopers.push({
+        holder: holder,
+        mesh: mesh,
+        ox: ox,
+        oz: oz,
+        phase: (i * 0.67 + Math.random() * 0.4) % 4,
+      });
+    }
+
+    if (state.hasCrown && troopers.length > 0) {
+      const cMat = new THREE.MeshBasicMaterial({ map: textures.crown, transparent: true, alphaTest: 0.1, depthWrite: false });
+      crownMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.75), cMat);
+      crownMesh.position.set(0, 1.82, 0.05);
+      troopers[0].holder.add(crownMesh);
+    }
+
+    updateSquadBadge(state.squadCount);
+  }
+
+  // ---------------- World Callout Helper ----------------
+  function showCallout(text, worldPos, cls) {
+    const v = worldPos.clone();
+    v.project(camera);
+    const w = shellEl.clientWidth || 390;
+    const h = shellEl.clientHeight || 844;
+    const sx = Math.max(46, Math.min(w - 46, (v.x * 0.5 + 0.5) * w));
+    const sy = Math.max(92, Math.min(h - 92, (-v.y * 0.5 + 0.5) * h));
     const el = document.createElement("div");
-    el.className = "float-callout " + styleClass;
+    el.className = "callout " + (cls || "gold");
     el.textContent = text;
     el.style.left = sx + "px";
     el.style.top = sy + "px";
     calloutLayer.appendChild(el);
-    setTimeout(() => el.remove(), 1100);
+    setTimeout(function () { el.remove(); }, 980);
   }
 
-  // Particles
-  const partGeo = new THREE.BoxGeometry(0.22, 0.22, 0.22);
-  function spawnBurst(pos, colorHex, count = 10, spread = 4.2) {
-    for (let i = 0; i < count; i++) {
-      const mat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 1 });
-      const m = new THREE.Mesh(partGeo, mat);
-      m.position.copy(pos);
-      m.position.y += 0.5 + Math.random() * 0.6;
-      const vx = (Math.random() - 0.5) * spread;
-      const vy = 2.5 + Math.random() * 4.5;
-      const vz = (Math.random() - 0.5) * spread;
-      entitiesGroup.add(m);
-      particles.push({ mesh: m, vx, vy, vz, life: 0.45 + Math.random() * 0.25, maxLife: 0.65 });
-    }
+  function triggerShake(mag, dur) {
+    state.shakeMag = Math.max(state.shakeMag, mag || 0.22);
+    state.shakeTime = Math.max(state.shakeTime, dur || 0.22);
   }
 
-  // Bullets
-  const bulletGeo = new THREE.SphereGeometry(1, 6, 6);
-  function spawnBullet(x, z, vx, dmg, colorHex, size, pierce = false) {
+  function triggerDamageFlash() {
+    damageFlashEl.classList.add("active");
+    setTimeout(function () { damageFlashEl.classList.remove("active"); }, 220);
+  }
+
+  function spawnSparks(x, y, z, colorHex, count) {
     const mat = new THREE.MeshBasicMaterial({ color: colorHex });
-    const m = new THREE.Mesh(bulletGeo, mat);
-    m.scale.set(size, size, size * 2.5);
-    m.position.set(x, 1.05, z);
-    entitiesGroup.add(m);
-    bullets.push({ mesh: m, vx, vz: -48, dmg, pierce, life: 1.6 });
+    const n = count || 8;
+    for (let i = 0; i < n; i++) {
+      const m = new THREE.Mesh(sparkGeo, mat);
+      m.position.set(x, y, z);
+      fxGroup.add(m);
+      sparks.push({
+        mesh: m,
+        vx: (Math.random() - 0.5) * 8,
+        vy: 2.5 + Math.random() * 5,
+        vz: (Math.random() - 0.5) * 6,
+        life: 0.35 + Math.random() * 0.28,
+      });
+    }
   }
 
-  // Subtractive Reward Crates
-  function drawCrateFront(canvasEl, hp, label) {
-    const g = canvasEl.getContext("2d");
-    g.clearRect(0, 0, 256, 256);
-    g.fillStyle = "#8B5A2B";
-    g.fillRect(0, 0, 256, 256);
-    for (let y = 0; y < 256; y += 52) {
-      g.fillStyle = y % 104 === 0 ? "#7E5024" : "#966332";
-      g.fillRect(0, y, 256, 48);
-      g.fillStyle = "#4A2C12";
-      g.fillRect(0, y + 48, 256, 4);
-    }
-    // Dark inner plate for giant durability number
-    g.fillStyle = "rgba(32, 16, 6, 0.72)";
-    roundRect(g, 28, 34, 200, 188, 22);
-    g.fill();
+  // ---------------- Entity Spawners ----------------
+  function spawnCrate(x, z, hp, rewardType, rewardVal, labelText, isMega) {
+    const g = new THREE.Group();
+    g.position.set(x, 0, z);
+    const sz = isMega ? 2.65 : 2.15;
 
-    // Gold metal bevel frame
-    g.strokeStyle = "#FFD700";
-    g.lineWidth = 18;
-    g.strokeRect(9, 9, 238, 238);
+    const boxMat = new THREE.MeshLambertMaterial({ map: woodCrateTex, color: isMega ? 0xffd54f : 0xffffff });
+    const box = new THREE.Mesh(new THREE.BoxGeometry(sz, sz, sz), boxMat);
+    box.position.y = sz * 0.5;
+    g.add(box);
 
-    // Giant durability number
-    g.font = "900 94px 'PingFang SC', 'Microsoft YaHei', sans-serif";
+    let iconTex = textures.shotgun;
+    if (rewardType === "weapon" && rewardVal === 3) iconTex = textures.gatling;
+    else if (rewardType === "weapon" && rewardVal === 4) iconTex = textures.laser;
+    else if (rewardType === "crown" || rewardType === "mega") iconTex = textures.crown;
+
+    const iconMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(isMega ? 1.8 : 1.45, isMega ? 1.8 : 1.45),
+      new THREE.MeshBasicMaterial({ map: iconTex, transparent: true, alphaTest: 0.1, side: THREE.DoubleSide })
+    );
+    iconMesh.position.set(0, sz + 0.92, 0);
+    g.add(iconMesh);
+
+    const numPlane = createTextPlane(sz * 0.95, 1.0, function () {});
+    numPlane.mesh.position.set(0, sz * 0.52, sz * 0.51);
+    g.add(numPlane.mesh);
+
+    const tagPlane = createTextPlane(2.6, 0.72, function (ctx) {
+      ctx.clearRect(0, 0, 256, 128);
+      ctx.fillStyle = isMega ? "rgba(180, 65, 0, 0.92)" : "rgba(15, 22, 34, 0.84)";
+      ctx.strokeStyle = "#FFD700";
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.roundRect(14, 24, 228, 78, 22);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#FFE666";
+      ctx.font = "900 38px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(labelText, 128, 64);
+    });
+    tagPlane.mesh.position.set(0, sz + 1.88, 0);
+    g.add(tagPlane.mesh);
+
+    entityGroup.add(g);
+    const crate = {
+      group: g,
+      box: box,
+      iconMesh: iconMesh,
+      numPlane: numPlane,
+      hp: Math.round(hp),
+      maxHp: Math.round(hp),
+      rewardType: rewardType,
+      rewardVal: rewardVal,
+      labelText: labelText,
+      halfW: sz * 0.52,
+      hitFlash: 0,
+      isMega: !!isMega,
+    };
+    updateCrateNumber(crate);
+    crates.push(crate);
+  }
+
+  function updateCrateNumber(crate) {
+    const g = crate.numPlane.ctx;
+    g.clearRect(0, 0, 256, 128);
+    g.font = "900 78px sans-serif";
     g.textAlign = "center";
     g.textBaseline = "middle";
-    g.lineWidth = 12;
-    g.strokeStyle = "#2A1100";
-    const numStr = String(Math.max(0, Math.ceil(hp)));
-    g.strokeText(numStr, 128, 114);
-    g.fillStyle = "#FFF4B0";
-    g.fillText(numStr, 128, 114);
-
-    // Reward label
-    g.font = "900 30px 'PingFang SC', 'Microsoft YaHei', sans-serif";
-    g.lineWidth = 6;
-    g.strokeText(label, 128, 192);
-    g.fillStyle = "#5CE8FF";
-    g.fillText(label, 128, 192);
+    g.lineWidth = 14;
+    g.strokeStyle = "#2A1200";
+    const s = String(Math.max(0, Math.ceil(crate.hp)));
+    g.strokeText(s, 128, 66);
+    g.fillStyle = crate.isMega ? "#FFF066" : "#FFFFFF";
+    g.fillText(s, 128, 66);
+    crate.numPlane.tex.needsUpdate = true;
   }
 
-  function spawnCrate(x, z, hp, reward) {
-    // reward: { kind: 'weapon', tier: 2|3|4, key: 'shotgun'|'gatling'|'laser', label } or { kind: 'crown', key: 'crown', label }
-    const grp = new THREE.Group();
-    grp.position.set(x, 0, z);
+  function spawnGate(x, z, value, op, moving, shootable) {
+    op = op || "add";
+    if (shootable === undefined) shootable = true;
+    const g = new THREE.Group();
+    g.position.set(x, 0, z);
+    const gateW = 3.55;
+    const gateH = 2.65;
 
-    const frontCanvas = document.createElement("canvas");
-    frontCanvas.width = 256;
-    frontCanvas.height = 256;
-    drawCrateFront(frontCanvas, hp, reward.label);
-    const frontTex = new THREE.CanvasTexture(frontCanvas);
-    frontTex.encoding = THREE.sRGBEncoding;
+    const frameMat = new THREE.MeshLambertMaterial({ color: 0xe2e8f0 });
+    const leftPillar = new THREE.Mesh(new THREE.BoxGeometry(0.22, gateH, 0.28), frameMat);
+    leftPillar.position.set(-gateW / 2, gateH / 2, 0);
+    const rightPillar = new THREE.Mesh(new THREE.BoxGeometry(0.22, gateH, 0.28), frameMat);
+    rightPillar.position.set(gateW / 2, gateH / 2, 0);
+    const topBar = new THREE.Mesh(new THREE.BoxGeometry(gateW + 0.24, 0.24, 0.3), frameMat);
+    topBar.position.set(0, gateH, 0);
+    g.add(leftPillar, rightPillar, topBar);
 
-    const sideMat = new THREE.MeshLambertMaterial({ map: woodCrateTex });
-    const frontMat = new THREE.MeshBasicMaterial({ map: frontTex });
-    const mats = [sideMat, sideMat, sideMat, sideMat, frontMat, sideMat];
+    const isPositive = op === "mul" || (op === "add" && value >= 0);
+    const panelMat = new THREE.MeshBasicMaterial({
+      color: isPositive ? 0x00b4ff : 0xff2e2e,
+      transparent: true,
+      opacity: 0.46,
+      side: THREE.DoubleSide,
+    });
+    const panel = new THREE.Mesh(new THREE.PlaneGeometry(gateW - 0.16, gateH - 0.14), panelMat);
+    panel.position.set(0, gateH / 2, 0);
+    g.add(panel);
 
-    const box = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.0, 2.0), mats);
-    box.position.y = 1.05;
-    grp.add(box);
+    const label = createTextPlane(3.1, 1.5, function () {});
+    label.mesh.position.set(0, gateH * 0.55, 0.08);
+    g.add(label.mesh);
 
-    const sh = makeBlobShadow(3.1, 2.5);
-    grp.add(sh);
+    entityGroup.add(g);
+    const gate = {
+      group: g,
+      panelMat: panelMat,
+      label: label,
+      value: value,
+      op: op,
+      shootable: shootable,
+      hitAccum: 0,
+      hitsPerStep: 3,
+      flippedPositive: isPositive,
+      halfW: gateW / 2,
+      moving: !!moving,
+      movePhase: Math.random() * Math.PI * 2,
+      moveSpeed: 1.55,
+      moveAmp: 1.9,
+      baseX: x,
+      triggered: false,
+    };
+    updateGateVisual(gate);
+    gates.push(gate);
+  }
 
-    // Glowing halo ring on top
-    const halo = new THREE.Mesh(
-      new THREE.RingGeometry(0.65, 0.95, 24),
-      new THREE.MeshBasicMaterial({ color: 0xffd700, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+  function updateGateVisual(gate) {
+    const isPos = gate.op === "mul" || (gate.op === "add" && gate.value >= 0);
+    gate.panelMat.color.setHex(isPos ? 0x00c8ff : 0xff2e2e);
+    const g = gate.label.ctx;
+    g.clearRect(0, 0, 256, 128);
+    let txt = "";
+    if (gate.op === "mul") txt = "×" + gate.value;
+    else if (gate.op === "div") txt = "÷" + gate.value;
+    else txt = gate.value >= 0 ? ("+" + gate.value) : String(gate.value);
+
+    g.font = "900 84px sans-serif";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.lineWidth = 14;
+    g.strokeStyle = isPos ? "#003566" : "#5c0000";
+    g.strokeText(txt, 128, 66);
+    g.fillStyle = "#FFFFFF";
+    g.fillText(txt, 128, 66);
+    gate.label.tex.needsUpdate = true;
+  }
+
+  function spawnBarricade(x, z) {
+    const g = new THREE.Group();
+    g.position.set(x, 0, z);
+    const w = 3.1;
+    const body = new THREE.Mesh(
+      new THREE.BoxGeometry(w, 1.35, 0.85),
+      new THREE.MeshLambertMaterial({ map: hazardTex })
     );
-    halo.rotation.x = -Math.PI / 2;
-    halo.position.y = 2.12;
-    grp.add(halo);
+    body.position.y = 0.68;
+    g.add(body);
 
-    // Floating weapon/crown PNG sprite
-    const iconSprite = createBillboardSprite(reward.key, 1.55);
-    iconSprite.position.set(0, 2.35, 0);
-    grp.add(iconSprite);
+    const lightL = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), new THREE.MeshBasicMaterial({ color: 0xff2222 }));
+    lightL.position.set(-w * 0.36, 1.48, 0);
+    const lightR = lightL.clone();
+    lightR.position.x = w * 0.36;
+    g.add(lightL, lightR);
 
-    entitiesGroup.add(grp);
-    crates.push({
-      group: grp,
-      box,
-      frontCanvas,
-      frontTex,
-      iconSprite,
-      halo,
-      hp,
+    const tag = createTextPlane(2.1, 0.65, function (ctx) {
+      ctx.clearRect(0, 0, 256, 128);
+      ctx.fillStyle = "rgba(180, 20, 20, 0.9)";
+      ctx.beginPath();
+      ctx.roundRect(24, 24, 208, 76, 20);
+      ctx.fill();
+      ctx.fillStyle = "#FFF";
+      ctx.font = "900 44px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("🚧 路障", 128, 64);
+    });
+    tag.mesh.position.set(0, 2.0, 0);
+    g.add(tag.mesh);
+
+    entityGroup.add(g);
+    barricades.push({ group: g, halfW: w * 0.5, triggered: false });
+  }
+
+  function spawnZombie(x, z, type) {
+    type = type || "walker";
+    const stage = getStage();
+    const g = new THREE.Group();
+    g.position.set(x, 0, z);
+
+    const isBrute = type === "brute" || type === "shield_brute";
+    const isShield = type === "shield_brute";
+    const isBomber = type === "bomber";
+
+    const sh = new THREE.Mesh(shadowGeo, shadowMat);
+    sh.rotation.x = -Math.PI / 2;
+    sh.position.y = 0.03;
+    sh.scale.setScalar(isBrute ? 1.55 : 1.0);
+    g.add(sh);
+
+    let mesh;
+    if (isBrute) {
+      mesh = new THREE.Mesh(bruteGeo, bruteMat);
+      mesh.position.y = 0.98;
+    } else {
+      mesh = new THREE.Mesh(zombieGeo, isBomber ? bomberFrameMats[0] : zombieFrameMats[0]);
+      mesh.position.y = 0.72;
+    }
+    g.add(mesh);
+
+    if (isBomber) {
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(0.45, 0.62, 16),
+        new THREE.MeshBasicMaterial({ color: 0x55ff22, transparent: true, opacity: 0.75, side: THREE.DoubleSide })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.06;
+      g.add(ring);
+    }
+
+    let shieldPlate = null;
+    if (isShield) {
+      shieldPlate = new THREE.Mesh(
+        new THREE.BoxGeometry(1.45, 1.35, 0.16),
+        new THREE.MeshLambertMaterial({ color: 0x52657a, emissive: 0x162436 })
+      );
+      shieldPlate.position.set(0, 0.75, 0.36);
+      g.add(shieldPlate);
+    }
+
+    entityGroup.add(g);
+
+    const baseHp = isShield ? 190 : isBrute ? 115 : isBomber ? 36 : 26;
+    const hp = Math.round(baseHp * stage.zombieScale);
+    zombies.push({
+      group: g,
+      mesh: mesh,
+      shieldPlate: shieldPlate,
+      type: type,
+      hp: hp,
       maxHp: hp,
-      reward,
+      speed: isBrute ? 3.5 : isBomber ? 5.6 : 4.6 + Math.random() * 1.0,
+      radius: isBrute ? 0.95 : 0.6,
+      phase: Math.random() * 4,
       hitFlash: 0,
-      dead: false,
-      lastShownHp: Math.ceil(hp),
+      goldReward: isBrute ? 8 : isBomber ? 4 : 2,
     });
   }
 
-  // Additive Multiplier Gates
-  function drawGateCanvas(canvasEl, gate) {
-    const g = canvasEl.getContext("2d");
-    g.clearRect(0, 0, 320, 220);
+  // ---------------- Hardcore Boss System ----------------
+  function spawnBoss() {
+    const stage = getStage();
+    state.bossSpawned = true;
+    state.bossFightElapsed = 0;
 
-    const isPositive = gate.kind === "mul" ? gate.value >= 2 : gate.value > 0;
-    const isGold = (gate.kind === "mul" && gate.value >= 2) || (gate.kind === "squad" && gate.value >= 8) || gate.kind === "spread";
+    warningText.textContent = "高能预警！" + stage.bossName + "逼近";
+    warningBanner.classList.remove("hidden");
+    if (window.ZR_AUDIO) window.ZR_AUDIO.warning();
+    setTimeout(function () { warningBanner.classList.add("hidden"); }, 2100);
 
-    let bgTop, bgBot, borderCol;
-    if (!isPositive) {
-      bgTop = "rgba(255, 59, 48, 0.78)";
-      bgBot = "rgba(180, 18, 14, 0.88)";
-      borderCol = "#FF7A73";
-    } else if (isGold) {
-      bgTop = "rgba(255, 215, 0, 0.82)";
-      bgBot = "rgba(205, 130, 0, 0.88)";
-      borderCol = "#FFF3A1";
-    } else {
-      bgTop = "rgba(0, 194, 255, 0.78)";
-      bgBot = "rgba(0, 110, 210, 0.88)";
-      borderCol = "#8BEBFF";
-    }
+    const g = new THREE.Group();
+    g.position.set(-1.75, 0, -42);
 
-    const grad = g.createLinearGradient(0, 0, 0, 220);
-    grad.addColorStop(0, bgTop);
-    grad.addColorStop(1, bgBot);
-    g.fillStyle = grad;
-    roundRect(g, 10, 10, 300, 200, 22);
-    g.fill();
+    const size = stage.id === 5 ? 4.9 : 4.4;
+    const bossTex = textures[stage.bossAsset] || textures.boss_titan;
+    const bossMat = new THREE.MeshBasicMaterial({ map: bossTex, transparent: true, alphaTest: 0.12, side: THREE.DoubleSide });
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(size, size), bossMat);
+    mesh.position.y = size * 0.49;
+    g.add(mesh);
 
-    // Scanline gloss
-    g.fillStyle = "rgba(255, 255, 255, 0.14)";
-    g.fillRect(18, 22, 284, 34);
-
-    g.strokeStyle = borderCol;
-    g.lineWidth = 10;
-    roundRect(g, 10, 10, 300, 200, 22);
-    g.stroke();
-
-    let bigText = "";
-    let subText = "";
-    if (gate.kind === "squad") {
-      bigText = (gate.value > 0 ? "+" : "") + gate.value;
-      subText = "队员";
-    } else if (gate.kind === "mul") {
-      bigText = "×" + gate.value;
-      subText = "倍增";
-    } else if (gate.kind === "rate") {
-      bigText = "+" + gate.value + "%";
-      subText = "射速";
-    } else if (gate.kind === "spread") {
-      bigText = "+" + gate.value;
-      subText = "弹道";
-    }
-
-    g.textAlign = "center";
-    g.textBaseline = "middle";
-    g.font = "900 92px 'PingFang SC', 'Microsoft YaHei', sans-serif";
-    g.lineWidth = 12;
-    g.strokeStyle = "rgba(18, 12, 8, 0.9)";
-    g.strokeText(bigText, 160, 96);
-    g.fillStyle = "#FFFFFF";
-    g.fillText(bigText, 160, 96);
-
-    g.font = "900 38px 'PingFang SC', 'Microsoft YaHei', sans-serif";
-    g.lineWidth = 8;
-    g.strokeText(subText, 160, 168);
-    g.fillStyle = "#FFF7CC";
-    g.fillText(subText, 160, 168);
-  }
-
-  function spawnGate(x, z, config) {
-    // config: { kind: 'squad'|'mul'|'rate'|'spread', value, shootable, width }
-    const width = config.width || 3.9;
-    const grp = new THREE.Group();
-    grp.position.set(x, 0, z);
-
-    const c = document.createElement("canvas");
-    c.width = 320;
-    c.height = 220;
-    const gateObj = {
-      group: grp,
-      canvas: c,
-      tex: null,
-      panel: null,
-      kind: config.kind,
-      value: config.value,
-      shootable: config.shootable !== false,
-      width,
-      hitAccum: 0,
-      hitFlash: 0,
-      triggered: false,
-      dead: false,
-    };
-    drawGateCanvas(c, gateObj);
-    const tex = new THREE.CanvasTexture(c);
-    tex.encoding = THREE.sRGBEncoding;
-    gateObj.tex = tex;
-
-    const panel = new THREE.Mesh(
-      new THREE.PlaneGeometry(width - 0.36, 2.55),
-      new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide })
+    const aura = new THREE.Mesh(
+      new THREE.RingGeometry(1.55, 2.05, 28),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(stage.accent), transparent: true, opacity: 0.65, side: THREE.DoubleSide })
     );
-    panel.position.y = 1.48;
-    grp.add(panel);
-    gateObj.panel = panel;
+    aura.rotation.x = -Math.PI / 2;
+    aura.position.y = 0.06;
+    g.add(aura);
 
-    // Metallic frame posts
-    const frameMat = new THREE.MeshLambertMaterial({ color: 0x3b424c });
-    const capMat = new THREE.MeshLambertMaterial({ color: 0xffd700 });
-    for (const side of [-1, 1]) {
-      const post = new THREE.Mesh(new THREE.BoxGeometry(0.28, 2.9, 0.28), frameMat);
-      post.position.set(side * (width * 0.5 - 0.14), 1.45, 0);
-      grp.add(post);
-      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.22, 0.36), capMat);
-      cap.position.set(side * (width * 0.5 - 0.14), 2.95, 0);
-      grp.add(cap);
-    }
-    const topBar = new THREE.Mesh(new THREE.BoxGeometry(width, 0.22, 0.28), frameMat);
-    topBar.position.y = 2.88;
-    grp.add(topBar);
+    const shieldDome = new THREE.Mesh(
+      new THREE.SphereGeometry(2.45, 18, 14),
+      new THREE.MeshBasicMaterial({ color: 0xffd700, transparent: true, opacity: 0.28, wireframe: true })
+    );
+    shieldDome.position.y = size * 0.48;
+    shieldDome.visible = false;
+    g.add(shieldDome);
 
-    entitiesGroup.add(grp);
-    gates.push(gateObj);
-    return gateObj;
-  }
+    const hpPlane = createTextPlane(3.2, 1.0, function () {});
+    hpPlane.mesh.position.set(0, size + 0.55, 0.1);
+    g.add(hpPlane.mesh);
 
-  // Zombies & Brutes
-  function spawnZombie(x, z, type = "walker", stageScale = 1.0, isHorde = false) {
-    const isBrute = type === "brute";
-    const key = isBrute ? "brute" : "walker";
-    const hp = (isBrute ? 78 : 22) * stageScale;
+    entityGroup.add(g);
 
-    const grp = new THREE.Group();
-    grp.position.set(x, 0, z);
-
-    const sh = makeBlobShadow(isBrute ? 1.65 : 1.1, isBrute ? 1.2 : 0.85);
-    grp.add(sh);
-    const rig = acquireZombieRig(type);
-    if (rig) grp.add(rig.wrapper);
-    entitiesGroup.add(grp);
-
-    const zObj = {
-      group: grp,
-      rig,
-      key,
-      type,
-      hp,
-      maxHp: hp,
-      speed: isBrute ? 3.8 : 4.7 + Math.random() * 0.8,
-      radius: isBrute ? 0.82 : 0.55,
-      damageSquad: isBrute ? 3 : 1,
+    state.boss = {
+      group: g,
+      mesh: mesh,
+      bossMat: bossMat,
+      aura: aura,
+      shieldDome: shieldDome,
+      hpPlane: hpPlane,
+      name: stage.bossName,
+      skillName: stage.bossSkill,
+      skillType: stage.bossSkillType,
+      hp: stage.bossHp,
+      maxHp: stage.bossHp,
+      shieldTriggered: false,
+      shieldActive: false,
+      shieldHp: 0,
+      shieldMaxHp: Math.round(stage.bossHp * 0.24),
+      shieldTimer: 0,
+      enragedTriggered: false,
+      skillCooldown: 3.2,
+      secDmgBucket: 0,
+      secDmgTimer: 0,
       hitFlash: 0,
-      phase: Math.random() * Math.PI * 2,
-      isHorde,
-      dead: false,
+      targetZ: -13.5,
     };
-    zombies.push(zObj);
-    return zObj;
+
+    bossNameEl.textContent = stage.bossName;
+    bossBarWrap.classList.remove("hidden");
+    bossShieldTag.classList.add("hidden");
+    bossShieldFill.classList.add("hidden");
+    updateBossHud();
+
+    state.hordeLeft = stage.hordeCount;
+    state.hordeSpawnTimer = 0.5;
+    state.climaxGateTimer = 1.5;
+    spawnGate(2.1, -34, -2, "add", false, true);
   }
 
-  function updateHordeCounter() {
-    if (!hordeCounterSprite || !hordeCounterCanvas) return;
-    if (hordeRemaining <= 0) {
-      hordeCounterSprite.visible = false;
-      return;
-    }
-    hordeCounterSprite.visible = true;
-    const g = hordeCounterCanvas.getContext("2d");
-    g.clearRect(0, 0, 256, 128);
-    g.fillStyle = "rgba(180, 20, 14, 0.88)";
-    g.strokeStyle = "#FFE047";
-    g.lineWidth = 8;
-    roundRect(g, 24, 14, 208, 100, 28);
-    g.fill();
-    g.stroke();
+  function updateBossHud() {
+    const b = state.boss;
+    if (!b) return;
+    const hpVal = Math.max(0, Math.ceil(b.hp));
+    bossHpText.textContent = hpVal + " / " + b.maxHp;
+    bossBarFill.style.width = Math.max(0, (b.hp / b.maxHp) * 100) + "%";
 
-    g.font = "900 68px 'PingFang SC', 'Microsoft YaHei', sans-serif";
+    if (b.shieldActive) {
+      bossShieldTag.classList.remove("hidden");
+      bossShieldFill.classList.remove("hidden");
+      bossShieldFill.style.width = Math.max(0, (b.shieldHp / b.shieldMaxHp) * 100) + "%";
+    } else {
+      bossShieldTag.classList.add("hidden");
+      bossShieldFill.classList.add("hidden");
+    }
+
+    const g = b.hpPlane.ctx;
+    g.clearRect(0, 0, 256, 128);
+    g.font = "900 66px sans-serif";
     g.textAlign = "center";
     g.textBaseline = "middle";
-    g.lineWidth = 10;
-    g.strokeStyle = "#240800";
-    g.strokeText(String(hordeRemaining), 128, 66);
-    g.fillStyle = "#FFFFFF";
-    g.fillText(String(hordeRemaining), 128, 66);
-    hordeCounterTex.needsUpdate = true;
+    g.lineWidth = 12;
+    g.strokeStyle = "#3B0000";
+    g.strokeText(String(hpVal), 128, 66);
+    g.fillStyle = b.shieldActive ? "#FFE45E" : "#FFFFFF";
+    g.fillText(String(hpVal), 128, 66);
+    b.hpPlane.tex.needsUpdate = true;
   }
 
-  // Golden Titan Boss (Left Lane Climax)
-  function spawnBoss(stageCfg) {
-    const grp = new THREE.Group();
-    grp.position.set(-2.1, 0, -44);
+  function spawnBossTelegraph(forceLane) {
+    const b = state.boss;
+    if (!b) return;
+    const type = b.skillType;
 
-    const sh = makeBlobShadow(4.4, 3.0);
-    grp.add(sh);
-    const rig = createBossRig();
-    if (rig) grp.add(rig.wrapper);
+    const isSweep = type === "laser";
+    const laneCenter = forceLane !== undefined ? forceLane : (state.playerX < 0 ? -2.05 : 2.05);
+    const width = isSweep ? 3.2 : 4.2;
+    const length = 16.5;
 
-    // Rotating golden warning ring on ground
-    const ringGeo = new THREE.RingGeometry(2.15, 2.55, 36);
-    const ringMat = new THREE.MeshBasicMaterial({
-      color: 0xffd700,
+    const g = new THREE.Group();
+    g.position.set(isSweep ? -3.2 : laneCenter, 0.08, PLAYER_Z - 3.5);
+
+    const baseMat = new THREE.MeshBasicMaterial({
+      color: 0xff1e1e,
       transparent: true,
-      opacity: 0.9,
+      opacity: 0.34,
       side: THREE.DoubleSide,
       depthWrite: false,
     });
-    const ring = new THREE.Mesh(ringGeo, ringMat);
-    ring.rotation.x = -Math.PI / 2;
-    ring.position.y = 0.08;
-    grp.add(ring);
+    const baseZone = new THREE.Mesh(new THREE.PlaneGeometry(width, length), baseMat);
+    baseZone.rotation.x = -Math.PI / 2;
+    g.add(baseZone);
 
-    // Inner dashed notches
-    const tickGroup = new THREE.Group();
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * Math.PI * 2;
-      const tick = new THREE.Mesh(
-        new THREE.BoxGeometry(0.32, 0.06, 0.7),
-        new THREE.MeshBasicMaterial({ color: 0xff5a00 })
-      );
-      tick.position.set(Math.cos(a) * 2.35, 0.09, Math.sin(a) * 2.35);
-      tick.rotation.y = -a;
-      tickGroup.add(tick);
-    }
-    grp.add(tickGroup);
-
-    entitiesGroup.add(grp);
-
-    boss = {
-      group: grp,
-      rig,
-      ring,
-      tickGroup,
-      hp: stageCfg.bossHp,
-      maxHp: stageCfg.bossHp,
-      speed: 2.05,
-      hitFlash: 0,
-      flashCooldown: 0,
-      phase: 0,
-      dead: false,
-    };
-
-    bossBarWrap.classList.remove("hidden");
-    updateBossBar();
-  }
-
-  function updateBossBar() {
-    if (!boss) return;
-    const hp = Math.max(0, Math.ceil(boss.hp));
-    bossHpText.textContent = hp + " / " + boss.maxHp;
-    bossBarFill.style.width = Math.max(0, (boss.hp / boss.maxHp) * 100) + "%";
-  }
-
-  // Stage Timeline Events
-  let timelineEvents = [];
-  function buildStageTimeline(stageCfg) {
-    const cs = stageCfg.crateScale;
-    const zs = stageCfg.zombieScale;
-    return [
-      {
-        t: 0.2,
-        fn: () => {
-          spawnWave(-1.8, -26, 6, "walker", zs);
-          spawnCrate(-2.1, -35, Math.round(25 * cs), { kind: "weapon", tier: 2, key: "shotgun", label: "狂暴霰弹" });
-          spawnGate(2.1, -35, { kind: "squad", value: -3, shootable: true, width: 3.9 });
-        },
-      },
-      { t: 6.2, fn: () => spawnWave(2.0, -44, 10, "walker", zs) },
-      {
-        t: 8.8,
-        fn: () => {
-          spawnGate(-2.1, -48, { kind: "squad", value: 5, shootable: true, width: 3.9 });
-          spawnGate(2.1, -48, { kind: "rate", value: 30, shootable: false, width: 3.9 });
-        },
-      },
-      {
-        t: 12.2,
-        fn: () => {
-          spawnWave(-1.8, -44, 8, "walker", zs);
-          spawnZombie(1.8, -47, "brute", zs);
-          spawnZombie(2.8, -49, "brute", zs);
-        },
-      },
-      {
-        t: 14.5,
-        fn: () => {
-          spawnCrate(2.1, -48, Math.round(60 * cs), { kind: "weapon", tier: 3, key: "gatling", label: "火神加特林" });
-          spawnGate(-2.1, -48, { kind: "squad", value: -4, shootable: true, width: 3.9 });
-        },
-      },
-      {
-        t: 19.0,
-        fn: () => {
-          spawnWave(0, -45, 14, "walker", zs);
-          spawnZombie(-2.2, -48, "brute", zs);
-          spawnZombie(2.2, -48, "brute", zs);
-        },
-      },
-      {
-        t: 22.0,
-        fn: () => {
-          spawnGate(-2.1, -48, { kind: "mul", value: 2, shootable: false, width: 3.9 });
-          spawnGate(2.1, -48, { kind: "spread", value: 1, shootable: false, width: 3.9 });
-        },
-      },
-      {
-        t: 25.2,
-        fn: () => {
-          spawnCrate(-2.1, -48, Math.round(140 * cs), { kind: "weapon", tier: 4, key: "laser", label: "离子光束" });
-          spawnCrate(2.1, -50, Math.round(160 * cs), { kind: "crown", key: "crown", label: "雷霆王冠" });
-        },
-      },
-      {
-        t: 29.8,
-        fn: () => {
-          spawnWave(-1.8, -46, 12, "walker", zs);
-          spawnWave(1.8, -48, 12, "walker", zs);
-          spawnZombie(0, -50, "brute", zs);
-        },
-      },
-      {
-        t: stageCfg.climaxTime,
-        fn: () => triggerDualLaneClimax(stageCfg),
-      },
-    ];
-  }
-
-  function spawnWave(centerX, startZ, count, type, scale) {
-    for (let i = 0; i < count; i++) {
-      const rx = THREE.MathUtils.clamp(centerX + (Math.random() - 0.5) * 3.1, -3.7, 3.7);
-      const rz = startZ - Math.random() * 6.5;
-      spawnZombie(rx, rz, type, scale, false);
-    }
-  }
-
-  function triggerDualLaneClimax(stageCfg) {
-    if (climaxTriggered) return;
-    climaxTriggered = true;
-    warningTimer = 2.6;
-    warningBanner.classList.remove("hidden");
-    SoundFX.playBossWarning();
-
-    // Left lane: Golden Titan Boss
-    spawnBoss(stageCfg);
-
-    // Right lane: Shootable -2 multiplier gate in front + advancing 99 Zombie Horde
-    spawnGate(2.1, -30, { kind: "squad", value: -2, shootable: true, width: 3.9 });
-
-    hordeRemaining = stageCfg.hordeCount;
-    // Spawn dense visual cluster representing the 99 Horde (plus replenish as killed)
-    for (let i = 0; i < 24; i++) {
-      const col = i % 4;
-      const row = Math.floor(i / 4);
-      const hx = 0.65 + col * 0.92 + (Math.random() - 0.5) * 0.3;
-      const hz = -39 - row * 1.65 - Math.random() * 0.6;
-      spawnZombie(hx, hz, i % 6 === 0 ? "brute" : "walker", stageCfg.zombieScale * 0.85, true);
-    }
-
-    // Floating "99" counter above right-lane horde
-    hordeCounterCanvas = document.createElement("canvas");
-    hordeCounterCanvas.width = 256;
-    hordeCounterCanvas.height = 128;
-    hordeCounterTex = new THREE.CanvasTexture(hordeCounterCanvas);
-    hordeCounterTex.encoding = THREE.sRGBEncoding;
-    hordeCounterSprite = new THREE.Sprite(
-      new THREE.SpriteMaterial({ map: hordeCounterTex, transparent: true, depthTest: false })
-    );
-    hordeCounterSprite.scale.set(2.5, 1.25, 1);
-    hordeCounterSprite.position.set(2.1, 3.3, -41);
-    hordeCounterSprite.renderOrder = 22;
-    entitiesGroup.add(hordeCounterSprite);
-    updateHordeCounter();
-  }
-
-  function clearEntities() {
-    zombies.forEach((z) => {
-      if (z.rig) {
-        z.group.remove(z.rig.wrapper);
-        releaseZombieRig(z.type, z.rig);
-        z.rig = null;
-      }
+    const fillMat = new THREE.MeshBasicMaterial({
+      color: 0xff5222,
+      transparent: true,
+      opacity: 0.52,
+      side: THREE.DoubleSide,
+      depthWrite: false,
     });
-    while (entitiesGroup.children.length > 0) {
-      entitiesGroup.remove(entitiesGroup.children[0]);
+    const fillZone = new THREE.Mesh(new THREE.PlaneGeometry(width, length), fillMat);
+    fillZone.rotation.x = -Math.PI / 2;
+    fillZone.position.y = 0.02;
+    fillZone.scale.set(0.05, 1, 1);
+    g.add(fillZone);
+
+    const borderMat = new THREE.MeshBasicMaterial({ color: 0xffd740, transparent: true, opacity: 0.9, side: THREE.DoubleSide });
+    const leftEdge = new THREE.Mesh(new THREE.PlaneGeometry(0.14, length), borderMat);
+    leftEdge.rotation.x = -Math.PI / 2;
+    leftEdge.position.set(-width / 2, 0.04, 0);
+    const rightEdge = leftEdge.clone();
+    rightEdge.position.x = width / 2;
+    g.add(leftEdge, rightEdge);
+
+    fxGroup.add(g);
+
+    telegraphText.textContent = "躲避红区！" + b.skillName;
+    telegraphBanner.classList.remove("hidden");
+    if (window.ZR_AUDIO) window.ZR_AUDIO.warning();
+
+    telegraphs.push({
+      group: g,
+      fillZone: fillZone,
+      baseMat: baseMat,
+      type: type,
+      isSweep: isSweep,
+      x: g.position.x,
+      width: width,
+      elapsed: 0,
+      duration: 1.55,
+      detonated: false,
+      fadeTimer: 0.55,
+    });
+  }
+
+  function damageBoss(rawDmg) {
+    const b = state.boss;
+    if (!b || state.mode !== "playing") return;
+
+    const softCapPerSec = b.maxHp / 11.2;
+    let effDmg = rawDmg;
+    if (b.secDmgBucket >= softCapPerSec) {
+      effDmg = rawDmg * 0.12;
+    } else if (b.secDmgBucket + rawDmg > softCapPerSec) {
+      const room = softCapPerSec - b.secDmgBucket;
+      effDmg = room + (rawDmg - room) * 0.12;
     }
-    bullets = [];
-    crates = [];
-    gates = [];
-    zombies = [];
-    particles = [];
-    lightningLines.forEach((l) => scene.remove(l.line));
-    lightningLines.length = 0;
-    boss = null;
-    hordeCounterSprite = null;
-    hordeRemaining = 0;
-    laserGroup.visible = false;
+    b.secDmgBucket += effDmg;
+    b.hitFlash = 0.09;
+
+    if (b.shieldActive) {
+      b.shieldHp -= effDmg;
+      if (b.shieldHp <= 0) {
+        b.shieldActive = false;
+        b.shieldDome.visible = false;
+        showCallout("护盾击破！", new THREE.Vector3(b.group.position.x, 4.2, b.group.position.z), "blue");
+        spawnSparks(b.group.position.x, 2.4, b.group.position.z, 0xffd700, 18);
+        triggerShake(0.28, 0.25);
+      }
+      updateBossHud();
+      return;
+    }
+
+    b.hp -= effDmg;
+
+    const stage = getStage();
+    if (!b.shieldTriggered && b.hp > 0 && b.hp <= b.maxHp * stage.shieldThreshold) {
+      b.shieldTriggered = true;
+      b.shieldActive = true;
+      b.shieldHp = b.shieldMaxHp;
+      b.shieldTimer = 5.2;
+      b.shieldDome.visible = true;
+      showCallout("护盾激活！", new THREE.Vector3(b.group.position.x, 4.5, b.group.position.z), "gold");
+      triggerShake(0.25, 0.25);
+      for (let i = 0; i < 6; i++) {
+        spawnZombie(-2.4 + Math.random() * 4.8, b.group.position.z + 2 + Math.random() * 4, stage.mechanics.bombers ? "bomber" : "walker");
+      }
+    }
+
+    if (stage.id === 5 && !b.enragedTriggered && b.hp > 0 && b.hp <= b.maxHp * 0.30) {
+      b.enragedTriggered = true;
+      showCallout("末日狂暴！双重打击", new THREE.Vector3(0, 4.5, b.group.position.z), "red");
+      b.skillCooldown = 1.0;
+    }
+
+    updateBossHud();
+
+    if (b.hp <= 0) {
+      defeatBoss();
+    }
   }
 
-  function updateWeaponHud() {
-    const w = WEAPONS[weaponTier];
-    hudWeaponName.textContent = w.name;
-    hudWeaponIcon.src = w.icon;
-    updateSquadWeapons();
-  }
-
-  function startStage(stageIdx) {
-    clearEntities();
-    const st = STAGES[stageIdx];
-    gameState = "playing";
-    stageTime = 0;
-    runGold = 0;
-    kills = 0;
-    squadCount = 3;
-    maxSquad = 3;
-    weaponTier = 1;
-    fireRateBonus = 1.0;
-    extraSpread = 0;
-    hasCrown = false;
-    crownTimer = 0;
-    shootTimer = 0;
-    recoilAmt = 0;
-    screenShake = 0;
-    slowMoTimer = 0;
-    climaxTriggered = false;
-    warningTimer = 0;
-    gatesFlipped = 0;
-    cratesBroken = 0;
-    playerX = 0;
-    targetX = 0;
-    squadGroup.position.x = 0;
-
-    syncSquadVisuals(squadCount);
-    crownAuraRing.visible = false;
-    squadCrownSprite.visible = false;
-    crownBadge.classList.add("hidden");
+  function defeatBoss() {
+    const b = state.boss;
+    if (!b) return;
+    const pos = b.group.position.clone();
+    spawnSparks(pos.x, 2.2, pos.z, 0xffd700, 28);
+    spawnSparks(pos.x, 2.2, pos.z, 0xff5500, 22);
+    entityGroup.remove(b.group);
+    state.boss = null;
     bossBarWrap.classList.add("hidden");
-    warningBanner.classList.add("hidden");
-    titleOverlay.classList.add("hidden");
-    victoryOverlay.classList.add("hidden");
-    defeatOverlay.classList.add("hidden");
-    hudEl.classList.remove("hidden");
+    telegraphBanner.classList.add("hidden");
+    triggerShake(0.45, 0.4);
+    if (window.ZR_AUDIO) window.ZR_AUDIO.victory();
 
-    hudStage.textContent = "第 " + st.id + " 关 · " + st.name;
-    hudGold.textContent = String(totalGold);
-    progressFill.style.width = "0%";
-    updateWeaponHud();
+    const stage = getStage();
+    const totalBounty = stage.bounty + state.runGold;
+    meta.gold += stage.bounty;
+    if (meta.clearedStages.indexOf(stage.id) === -1) meta.clearedStages.push(stage.id);
+    if (stage.id >= meta.unlockedStage && stage.id < STAGES.length) {
+      meta.unlockedStage = stage.id + 1;
+    }
+    saveMeta();
 
-    timelineEvents = buildStageTimeline(st).map((ev) => ({ ...ev, fired: false }));
+    state.mode = "victory";
+    hudEl.classList.add("hidden");
+    document.getElementById("victory-sub").textContent = stage.bossName + "已击溃 · 耗时" + Math.max(1, Math.round(state.bossFightElapsed)) + "秒";
+    document.getElementById("v-kills").textContent = String(state.kills);
+    document.getElementById("v-max-squad").textContent = String(state.maxSquad);
+    document.getElementById("v-bounty").textContent = "+" + totalBounty + "金";
+    document.getElementById("v-total-gold").textContent = meta.gold + "金";
+    btnNextStage.textContent = stage.id < STAGES.length ? ("挑战第 " + (stage.id + 1) + " 关") : "再战终末要塞";
+    refreshAllMetaUI();
+    victoryOverlay.classList.remove("hidden");
   }
 
-  // Chain Lightning (Thunder Crown)
-  function triggerChainLightning() {
-    const targets = [];
-    if (boss && !boss.dead && boss.group.position.z > -42) {
-      targets.push({ pos: boss.group.position.clone().add(new THREE.Vector3(0, 2.1, 0)), isBoss: true, ref: boss });
-    }
-    const sortedZ = zombies
-      .filter((z) => !z.dead && z.group.position.z > -38)
-      .sort((a, b) => b.group.position.z - a.group.position.z);
-    for (let i = 0; i < Math.min(5, sortedZ.length); i++) {
-      targets.push({ pos: sortedZ[i].group.position.clone().add(new THREE.Vector3(0, 1.0, 0)), isBoss: false, ref: sortedZ[i] });
-    }
-    if (targets.length === 0) return;
+  // ---------------- Stage Wave Script ----------------
+  function spawnStageWave(idx) {
+    const stage = getStage();
+    const m = stage.mechanics;
+    const cs = stage.crateScale;
+    const zStart = -44;
 
-    SoundFX.playLightning();
-    let prev = new THREE.Vector3(playerX, 2.6, squadGroup.position.z);
-    const dmg = 45 + squadCount * 4;
-    targets.forEach((t) => {
-      const pts = [];
-      const steps = 6;
-      for (let s = 0; s <= steps; s++) {
-        const f = s / steps;
-        const p = new THREE.Vector3().lerpVectors(prev, t.pos, f);
-        if (s > 0 && s < steps) {
-          p.x += (Math.random() - 0.5) * 0.7;
-          p.y += (Math.random() - 0.5) * 0.6;
-        }
-        pts.push(p);
+    if (idx === 0) {
+      spawnCrate(-2.1, zStart, 35 * cs, "weapon", 2, "狂暴霰弹");
+      spawnGate(2.1, zStart - 3, -2, "add", m.movingGates, true);
+      for (let i = 0; i < 6; i++) {
+        spawnZombie(1.2 + Math.random() * 2.2, zStart - 10 - i * 1.6, "walker");
       }
-      const geo = new THREE.BufferGeometry().setFromPoints(pts);
-      const mat = new THREE.LineBasicMaterial({ color: 0x7af4ff, transparent: true, opacity: 1 });
-      const line = new THREE.Line(geo, mat);
-      scene.add(line);
-      lightningLines.push({ line, life: 0.22 });
-
-      if (t.isBoss) {
-        damageBoss(dmg);
+    } else if (idx === 1) {
+      if (m.barricades) {
+        spawnBarricade(-2.1, zStart);
+        spawnGate(2.1, zStart - 2, 4, "add", m.movingGates, true);
+      } else if (m.twinRiskGates) {
+        spawnGate(-2.05, zStart, 2, "mul", false, false);
+        spawnGate(2.05, zStart, 2, "div", false, false);
       } else {
-        damageZombie(t.ref, dmg);
+        spawnGate(-2.05, zStart, -3, "add", m.movingGates, true);
+        spawnGate(2.05, zStart, 3, "add", false, true);
       }
-      spawnBurst(t.pos, 0x5ce8ff, 4, 3.0);
-      prev = t.pos;
-    });
+      const zType = m.bombers ? "bomber" : "walker";
+      for (let i = 0; i < 8; i++) {
+        spawnZombie(-3.0 + Math.random() * 6.0, zStart - 8 - i * 1.4, i % 3 === 0 ? zType : "walker");
+      }
+    } else if (idx === 2) {
+      spawnCrate(2.1, zStart, 110 * cs, "weapon", 3, "火神加特林");
+      if (m.barricades) spawnBarricade(-2.1, zStart - 5);
+      const bType = m.shieldBrutes ? "shield_brute" : "brute";
+      spawnZombie(-2.1, zStart - 10, bType);
+      for (let i = 0; i < 8; i++) {
+        spawnZombie(-2.8 + Math.random() * 5.6, zStart - 12 - i * 1.3, m.bombers && i % 2 === 0 ? "bomber" : "walker");
+      }
+    } else if (idx === 3) {
+      if (m.megaCrate999) {
+        spawnCrate(-2.1, zStart, 999, "mega", 4, "999神装箱", true);
+        spawnGate(2.1, zStart - 2, 2, "mul", m.movingGates, false);
+      } else {
+        spawnCrate(-2.1, zStart, 220 * cs, "weapon", 4, "离子光束");
+        spawnGate(2.1, zStart - 2, -4, "add", m.movingGates, true);
+      }
+      const bType = m.shieldBrutes ? "shield_brute" : "brute";
+      spawnZombie(1.8, zStart - 12, bType);
+      spawnZombie(-1.8, zStart - 15, bType);
+    } else if (idx === 4) {
+      spawnCrate(2.1, zStart, 160 * cs, "crown", 1, "雷霆王冠");
+      if (m.barricades) spawnBarricade(-2.1, zStart - 3);
+      else spawnGate(-2.1, zStart - 3, 5, "add", m.movingGates, true);
+      for (let i = 0; i < 10; i++) {
+        spawnZombie(-3.0 + Math.random() * 6.0, zStart - 10 - i * 1.2, m.bombers && i % 3 === 0 ? "bomber" : "walker");
+      }
+    }
   }
 
-  function damageCrate(crate, dmg) {
-    if (crate.dead) return;
-    crate.hp -= dmg;
-    crate.hitFlash = 0.08;
-    const shown = Math.max(0, Math.ceil(crate.hp));
-    if (shown !== crate.lastShownHp) {
-      crate.lastShownHp = shown;
-      drawCrateFront(crate.frontCanvas, shown, crate.reward.label);
-      crate.frontTex.needsUpdate = true;
-    }
-    if (crate.hp <= 0) {
-      crate.dead = true;
-      cratesBroken++;
-      SoundFX.playCrateBreak();
-      screenShake = Math.max(screenShake, 0.28);
-      spawnBurst(crate.group.position, 0xffd700, 14, 6.0);
-      spawnBurst(crate.group.position, 0x8b5a2b, 10, 5.0);
+  // ---------------- Shooting & Combat ----------------
+  function fireSquad() {
+    const w = WEAPONS[state.weaponId];
+    const atkMult = getUpgradeInfo("atk").mult;
+    const crownMult = state.hasCrown ? 1.55 : 1.0;
+    const totalDmg = w.dmg * atkMult * crownMult;
 
-      if (crate.reward.kind === "weapon") {
-        if (crate.reward.tier > weaponTier) {
-          weaponTier = crate.reward.tier;
-          updateWeaponHud();
+    state.muzzleTimer = 0.06;
+    muzzleFlash.position.set(state.playerX, 0.92, PLAYER_Z - 0.95);
+    muzzleMat.color.setHex(w.color);
+
+    if (window.ZR_AUDIO) {
+      if (w.id === 4) window.ZR_AUDIO.laser();
+      else window.ZR_AUDIO.shoot(w.id);
+    }
+
+    if (w.id === 4) {
+      const beamX = state.playerX;
+      const beamDmg = totalDmg * Math.min(state.squadCount, 18) * 0.42;
+      let minHitZ = -34;
+
+      if (state.boss && Math.abs(state.boss.group.position.x - beamX) < 2.55) {
+        damageBoss(beamDmg);
+        minHitZ = Math.max(minHitZ, state.boss.group.position.z);
+        spawnSparks(beamX, 1.8, state.boss.group.position.z + 0.5, 0xffe44d, 2);
+      }
+      for (let ci = crates.length - 1; ci >= 0; ci--) {
+        const c = crates[ci];
+        if (c.hp > 0 && c.group.position.z < PLAYER_Z && Math.abs(c.group.position.x - beamX) < c.halfW + 0.35) {
+          hitCrate(c, beamDmg);
+          minHitZ = Math.max(minHitZ, c.group.position.z);
         }
-        spawnCallout("神装到手！" + crate.reward.label, crate.group.position, "gold");
-      } else if (crate.reward.kind === "crown") {
-        hasCrown = true;
-        crownAuraRing.visible = true;
-        squadCrownSprite.visible = true;
+      }
+      for (let gi = 0; gi < gates.length; gi++) {
+        const g = gates[gi];
+        if (g.shootable && !g.triggered && g.group.position.z < PLAYER_Z && Math.abs(g.group.position.x - beamX) < g.halfW + 0.2) {
+          hitGate(g, 1.2);
+        }
+      }
+      for (let i = zombies.length - 1; i >= 0; i--) {
+        const z = zombies[i];
+        if (z.group.position.z < PLAYER_Z && Math.abs(z.group.position.x - beamX) < z.radius + 0.5) {
+          hitZombie(z, beamDmg * 0.65);
+        }
+      }
+
+      state.laserTimer = 0.12;
+      state.laserX = beamX;
+      state.laserLen = Math.max(6, PLAYER_Z - minHitZ);
+      return;
+    }
+
+    const shooters = Math.min(state.squadCount, 9);
+    const dmgPerBullet = (totalDmg * (state.squadCount / shooters)) / w.pellets;
+    const bMat = new THREE.MeshBasicMaterial({ color: w.color });
+
+    for (let s = 0; s < shooters; s++) {
+      const tr = troopers[s % troopers.length];
+      const sx = state.playerX + (tr ? tr.ox : 0);
+      const sz = PLAYER_Z + (tr ? tr.oz : 0) - 0.65;
+      for (let p = 0; p < w.pellets; p++) {
+        const m = new THREE.Mesh(bulletGeo, bMat);
+        m.scale.setScalar(w.size / 0.16);
+        m.position.set(sx, 0.85, sz);
+        fxGroup.add(m);
+        const angle = (Math.random() - 0.5) * w.spread;
+        bullets.push({
+          mesh: m,
+          vx: Math.sin(angle) * w.speed,
+          vz: -Math.cos(angle) * w.speed,
+          dmg: dmgPerBullet,
+          life: 1.25,
+        });
+      }
+    }
+  }
+
+  function hitCrate(c, dmg) {
+    c.hp -= dmg;
+    c.hitFlash = 0.08;
+    updateCrateNumber(c);
+    if (c.hp <= 0) {
+      spawnSparks(c.group.position.x, 1.2, c.group.position.z, 0xffd700, 16);
+      if (window.ZR_AUDIO) window.ZR_AUDIO.crateBreak();
+      triggerShake(0.24, 0.2);
+
+      if (c.rewardType === "weapon") {
+        state.weaponId = Math.max(state.weaponId, c.rewardVal);
+        updateWeaponHud();
+        showCallout("装备 " + WEAPONS[state.weaponId].name + "！", c.group.position.clone().setY(2.4), "gold");
+      } else if (c.rewardType === "crown") {
+        state.hasCrown = true;
         crownBadge.classList.remove("hidden");
-        spawnCallout("神装到手！雷霆王冠", crate.group.position, "gold");
+        rebuildSquadVisuals();
+        showCallout("雷霆王冠觉醒！", c.group.position.clone().setY(2.6), "gold");
+      } else if (c.rewardType === "mega") {
+        state.weaponId = 4;
+        state.hasCrown = true;
+        crownBadge.classList.remove("hidden");
+        updateWeaponHud();
+        rebuildSquadVisuals();
+        showCallout("神装满配！离子光束+王冠", c.group.position.clone().setY(2.8), "gold");
       }
-      runGold += 45;
-      hudGold.textContent = String(totalGold + runGold);
-      entitiesGroup.remove(crate.group);
-    } else {
-      SoundFX.playCrateHit();
+      entityGroup.remove(c.group);
+      const idx = crates.indexOf(c);
+      if (idx !== -1) crates.splice(idx, 1);
     }
   }
 
-  function hitGate(gate, dmg) {
-    if (!gate.shootable || gate.dead || gate.triggered) return;
-    gate.hitAccum += dmg;
-    gate.hitFlash = 0.07;
-    const threshold = 16;
-    if (gate.hitAccum >= threshold) {
-      gate.hitAccum -= threshold;
-      const prevVal = gate.value;
-      gate.value += 1;
-      if (gate.value === 0) gate.value = 1; // clean jump -1 -> +1
-      drawGateCanvas(gate.canvas, gate);
-      gate.tex.needsUpdate = true;
-      if (prevVal < 0 && gate.value > 0) {
-        gatesFlipped++;
-        SoundFX.playGateFlip();
-        spawnBurst(gate.group.position.clone().add(new THREE.Vector3(0, 1.4, 0)), 0x5ce8ff, 14, 5.5);
-        spawnCallout("逆转！", gate.group.position.clone().add(new THREE.Vector3(0, 2.2, 0)), "cyan");
+  function hitGate(g, power) {
+    if (!g.shootable || g.op !== "add") return;
+    g.hitAccum += (power || 1);
+    if (g.hitAccum >= g.hitsPerStep) {
+      g.hitAccum = 0;
+      const wasNeg = g.value < 0;
+      g.value = Math.min(20, g.value + 1);
+      updateGateVisual(g);
+      if (wasNeg && g.value >= 0) {
+        g.flippedPositive = true;
+        showCallout("逆转！", g.group.position.clone().setY(2.6), "blue");
+        if (window.ZR_AUDIO) window.ZR_AUDIO.gatePositive();
+      }
+    }
+  }
+
+  function hitZombie(z, dmg) {
+    const actualDmg = z.type === "shield_brute" ? dmg * 0.58 : dmg;
+    z.hp -= actualDmg;
+    z.hitFlash = 0.08;
+    if (z.hp <= 0) {
+      const pos = z.group.position.clone();
+      state.kills++;
+      state.runGold += z.goldReward;
+      meta.gold += z.goldReward;
+      hudGold.textContent = meta.gold + "金";
+
+      if (z.type === "bomber") {
+        spawnSparks(pos.x, 0.9, pos.z, 0x55ff22, 16);
+        showCallout("自爆连击！", pos.clone().setY(1.8), "green");
+        for (let oi = 0; oi < zombies.length; oi++) {
+          const other = zombies[oi];
+          if (other !== z && other.hp > 0 && other.group.position.distanceTo(pos) < 3.2) {
+            other.hp -= 45 * getStage().zombieScale;
+          }
+        }
       } else {
-        SoundFX.playGateTick(gate.value);
+        spawnSparks(pos.x, 0.8, pos.z, 0x62ff45, 6);
       }
+      entityGroup.remove(z.group);
+      const idx = zombies.indexOf(z);
+      if (idx !== -1) zombies.splice(idx, 1);
     }
   }
 
-  function applyGatePass(gate) {
-    if (gate.triggered || gate.dead) return;
-    gate.triggered = true;
-    gate.dead = true;
-    const pos = gate.group.position.clone().add(new THREE.Vector3(0, 1.6, 0));
-
-    let positive = true;
-    if (gate.kind === "squad") {
-      positive = gate.value > 0;
-      squadCount = Math.max(0, squadCount + gate.value);
-      if (squadCount > maxSquad) maxSquad = squadCount;
-      syncSquadVisuals(squadCount);
-      spawnCallout(positive ? "全员集结！+" + gate.value : "减员 " + gate.value, pos, positive ? "cyan" : "danger");
-    } else if (gate.kind === "mul") {
-      squadCount = Math.min(250, squadCount * gate.value);
-      if (squadCount > maxSquad) maxSquad = squadCount;
-      syncSquadVisuals(squadCount);
-      spawnCallout("全员集结！×" + gate.value, pos, "gold");
-    } else if (gate.kind === "rate") {
-      fireRateBonus = Math.min(2.6, fireRateBonus + gate.value / 100);
-      spawnCallout("火力爆炸！射速+" + gate.value + "%", pos, "gold");
-    } else if (gate.kind === "spread") {
-      extraSpread = Math.min(3, extraSpread + gate.value);
-      spawnCallout("火力爆炸！弹道+" + gate.value, pos, "gold");
+  function changeSquad(delta, reasonPos, calloutCls) {
+    const prev = state.squadCount;
+    state.squadCount = Math.max(0, Math.min(60, state.squadCount + delta));
+    state.maxSquad = Math.max(state.maxSquad, state.squadCount);
+    if (state.squadCount !== prev) {
+      rebuildSquadVisuals();
+      if (reasonPos) {
+        const txt = delta >= 0 ? ("+" + delta + " 队员") : (delta + " 队员");
+        showCallout(txt, reasonPos, calloutCls || (delta >= 0 ? "blue" : "red"));
+      }
     }
-
-    SoundFX.playGatePass(positive);
-    spawnBurst(pos, positive ? 0x00c2ff : 0xff3b30, 12, 5.0);
-    entitiesGroup.remove(gate.group);
-
-    if (squadCount <= 0) {
+    if (state.squadCount <= 0 && state.mode === "playing") {
       triggerDefeat();
     }
   }
 
-  function damageZombie(z, dmg) {
-    if (z.dead) return;
-    z.hp -= dmg;
-    z.hitFlash = 0.075;
-    setRigHitFlash(z.rig);
-    if (z.hp <= 0) {
-      z.dead = true;
-      kills++;
-      runGold += z.type === "brute" ? 12 : 4;
-      hudGold.textContent = String(totalGold + runGold);
-      SoundFX.playZombiePop();
-      spawnBurst(z.group.position, z.type === "brute" ? 0x2ecc71 : 0x9bf032, 7, 4.2);
-      if (z.rig) {
-        z.group.remove(z.rig.wrapper);
-        releaseZombieRig(z.type, z.rig);
-        z.rig = null;
-      }
-      entitiesGroup.remove(z.group);
-
-      if (z.isHorde && hordeRemaining > 0) {
-        hordeRemaining = Math.max(0, hordeRemaining - 1);
-        updateHordeCounter();
-        // Replenish horde visual bodies while hordeRemaining > active horde zombies
-        const activeHorde = zombies.filter((item) => !item.dead && item.isHorde).length;
-        if (hordeRemaining > activeHorde && activeHorde < 20) {
-          const st = STAGES[currentStageIdx];
-          spawnZombie(
-            0.7 + Math.random() * 2.9,
-            -44 - Math.random() * 5,
-            Math.random() < 0.18 ? "brute" : "walker",
-            st.zombieScale * 0.85,
-            true
-          );
-        }
-      }
-    }
-  }
-
-  function damageBoss(dmg) {
-    if (!boss || boss.dead) return;
-    boss.hp -= dmg;
-    if (boss.flashCooldown <= 0) {
-      boss.hitFlash = 0.045;
-      boss.flashCooldown = 0.16;
-      setRigHitFlash(boss.rig);
-    }
-    updateBossBar();
-    if (boss.hp <= 0) {
-      boss.dead = true;
-      slowMoTimer = 0.9;
-      screenShake = 0.65;
-      SoundFX.playVictory();
-      spawnBurst(boss.group.position.clone().add(new THREE.Vector3(0, 2.0, 0)), 0xffd700, 34, 9.5);
-      spawnBurst(boss.group.position.clone().add(new THREE.Vector3(0, 2.0, 0)), 0xff7b00, 20, 7.5);
-      spawnCallout("黄金泰坦击溃！", boss.group.position.clone().add(new THREE.Vector3(0, 3.0, 0)), "gold");
-      entitiesGroup.remove(boss.group);
-      setTimeout(() => {
-        if (gameState === "playing") triggerVictory();
-      }, 950);
-    }
-  }
-
-  function triggerVictory() {
-    gameState = "victory";
-    laserGroup.visible = false;
-    const st = STAGES[currentStageIdx];
-    document.getElementById("victory-sub").textContent = "第 " + st.id + " 关 · " + st.name + " 清空！";
-    document.getElementById("v-kills").textContent = String(kills);
-    document.getElementById("v-max-squad").textContent = String(maxSquad);
-    document.getElementById("v-bounty").textContent = "+" + st.bounty;
-    delete btnClaim.dataset.claimed;
-    btnClaim.textContent = "领取赏金";
-    btnNext.textContent = currentStageIdx < STAGES.length - 1 ? "下一关" : "再战第 1 关";
-    victoryOverlay.classList.remove("hidden");
-  }
-
   function triggerDefeat() {
-    if (gameState !== "playing") return;
-    gameState = "defeat";
-    laserGroup.visible = false;
-    SoundFX.playDefeat();
-    document.getElementById("d-kills").textContent = String(kills);
-    document.getElementById("d-weapon").textContent = WEAPONS[weaponTier].name;
-    document.getElementById("d-gold").textContent = String(runGold);
+    state.mode = "defeat";
+    saveMeta();
+    hudEl.classList.add("hidden");
+    bossBarWrap.classList.add("hidden");
+    telegraphBanner.classList.add("hidden");
+    warningBanner.classList.add("hidden");
+    if (window.ZR_AUDIO) window.ZR_AUDIO.defeat();
+
+    const pct = Math.min(99, Math.round((state.stageTime / getStage().climaxTime) * 100));
+    document.getElementById("d-kills").textContent = String(state.kills);
+    document.getElementById("d-progress").textContent = pct + "%";
+    document.getElementById("d-gold").textContent = "+" + state.runGold + "金";
+    document.getElementById("d-total-gold").textContent = meta.gold + "金";
+    refreshAllMetaUI();
     defeatOverlay.classList.remove("hidden");
   }
 
-  // Firing Logic
-  function handleFiring(dt) {
-    const w = WEAPONS[weaponTier];
-    const powerScale = 1 + Math.log2(Math.max(1, squadCount)) * 0.65 + squadCount * 0.09;
-
-    if (weaponTier === 4) {
-      // Continuous Ion Laser Beam!
-      laserGroup.visible = true;
-      const beamLength = 52;
-      laserGroup.position.set(playerX, 1.15, squadGroup.position.z - beamLength * 0.5 - 0.5);
-      laserGroup.scale.set(1 + Math.sin(performance.now() * 0.03) * 0.16, 1, beamLength);
-
-      shootTimer -= dt;
-      if (shootTimer <= 0) {
-        shootTimer = 1 / (w.rate * fireRateBonus);
-        recoilAmt = 0.12;
-        SoundFX.playShoot(4);
-        const tickDmg = w.dmg * powerScale * (1 + extraSpread * 0.25);
-
-        // Beam hits everything along playerX corridor (width ~1.55)
-        crates.forEach((c) => {
-          if (!c.dead && Math.abs(c.group.position.x - playerX) < 1.65 && c.group.position.z < squadGroup.position.z) {
-            damageCrate(c, tickDmg);
-            spawnBurst(c.group.position.clone().add(new THREE.Vector3(0, 1, 1)), 0xffe44d, 2, 2.5);
-          }
-        });
-        gates.forEach((g) => {
-          if (!g.dead && g.shootable && Math.abs(g.group.position.x - playerX) < g.width * 0.5 && g.group.position.z < squadGroup.position.z) {
-            hitGate(g, tickDmg * 0.85);
-          }
-        });
-        zombies.forEach((z) => {
-          if (!z.dead && Math.abs(z.group.position.x - playerX) < 1.35 + extraSpread * 0.25 && z.group.position.z < squadGroup.position.z) {
-            damageZombie(z, tickDmg * 1.15);
-          }
-        });
-        if (boss && !boss.dead && Math.abs(boss.group.position.x - playerX) < 2.35) {
-          damageBoss(tickDmg * 1.25);
-          spawnBurst(boss.group.position.clone().add(new THREE.Vector3(0, 1.8, 1.2)), 0xffe44d, 2, 3.0);
-        }
-      }
-      return;
-    }
-
+  // ---------------- Clear & Start Run ----------------
+  function clearWorld() {
+    while (entityGroup.children.length > 0) entityGroup.remove(entityGroup.children[0]);
+    while (fxGroup.children.length > 0) fxGroup.remove(fxGroup.children[0]);
+    crates = [];
+    gates = [];
+    barricades = [];
+    zombies = [];
+    bullets = [];
+    sparks = [];
+    telegraphs = [];
+    state.boss = null;
     laserGroup.visible = false;
-    shootTimer -= dt;
-    if (shootTimer <= 0) {
-      shootTimer = 1 / (w.rate * fireRateBonus);
-      recoilAmt = 0.22;
-      SoundFX.playShoot(weaponTier);
+    bossBarWrap.classList.add("hidden");
+    telegraphBanner.classList.add("hidden");
+    warningBanner.classList.add("hidden");
+    crownBadge.classList.add("hidden");
+  }
 
-      const totalPellets = w.pellets + extraSpread;
-      const dmgPerBullet = (w.dmg * powerScale) / Math.max(1, w.pellets * 0.72);
-      for (let i = 0; i < totalPellets; i++) {
-        const frac = totalPellets === 1 ? 0 : (i / (totalPellets - 1) - 0.5) * 2;
-        const ox = (Math.random() - 0.5) * Math.min(1.4, 0.25 + squadCount * 0.04);
-        const vx = frac * w.spread * 28 + (Math.random() - 0.5) * 0.8;
-        spawnBullet(playerX + ox, squadGroup.position.z - 0.7, vx, dmgPerBullet, w.color, w.size, false);
-      }
+  function updateWeaponHud() {
+    const w = WEAPONS[state.weaponId];
+    hudWeaponIcon.src = w.icon;
+    hudWeaponName.textContent = w.name;
+  }
+
+  function startRun(stageIdx) {
+    if (typeof stageIdx === "number") {
+      state.stageIdx = Math.max(0, Math.min(STAGES.length - 1, stageIdx));
+      meta.selectedStage = state.stageIdx + 1;
+      saveMeta();
+    }
+    const stage = getStage();
+    applyStageTheme(stage);
+    clearWorld();
+
+    state.mode = "playing";
+    state.stageTime = 0;
+    state.runGold = 0;
+    state.kills = 0;
+    state.squadCount = getUpgradeInfo("squad").startCount;
+    state.maxSquad = state.squadCount;
+    state.weaponId = 1;
+    state.hasCrown = false;
+    state.playerX = 0;
+    state.targetX = 0;
+    state.playerVx = 0;
+    state.fireTimer = 0;
+    state.bossSpawned = false;
+    state.bossFightElapsed = 0;
+    state.waveIdx = 0;
+    state.waveTimer = 0.6;
+    state.hordeLeft = 0;
+
+    rebuildSquadVisuals();
+    updateWeaponHud();
+    hudStage.textContent = "第 " + stage.id + " 关 · " + stage.name;
+    hudGold.textContent = meta.gold + "金";
+    progressFill.style.width = "0%";
+
+    titleOverlay.classList.add("hidden");
+    victoryOverlay.classList.add("hidden");
+    defeatOverlay.classList.add("hidden");
+    stageModal.classList.add("hidden");
+    hudEl.classList.remove("hidden");
+
+    if (window.ZR_AUDIO) window.ZR_AUDIO.unlock();
+  }
+
+  function showTitleScreen() {
+    state.mode = "title";
+    const stage = getStage();
+    applyStageTheme(stage);
+    clearWorld();
+
+    state.squadCount = Math.max(3, getUpgradeInfo("squad").startCount);
+    state.hasCrown = false;
+    state.playerX = 0;
+    state.targetX = 0;
+    rebuildSquadVisuals();
+
+    hudEl.classList.add("hidden");
+    victoryOverlay.classList.add("hidden");
+    defeatOverlay.classList.add("hidden");
+    titleOverlay.classList.remove("hidden");
+    refreshAllMetaUI();
+  }
+
+  // ---------------- Meta UI & Stage Selector ----------------
+  function refreshAllMetaUI() {
+    const stage = getStage();
+    titleStageDot.style.background = stage.accent;
+    titleStageLabel.textContent = "第 " + stage.id + "/5 关 · " + stage.name + " ▾";
+    titleGoldVal.textContent = meta.gold + "金";
+    const vGold = document.getElementById("v-total-gold");
+    const dGold = document.getElementById("d-total-gold");
+    if (vGold) vGold.textContent = meta.gold + "金";
+    if (dGold) dGold.textContent = meta.gold + "金";
+
+    const strips = [titleMetaStrip, victoryMetaStrip, defeatMetaStrip];
+    for (let si = 0; si < strips.length; si++) {
+      strips[si].querySelectorAll(".meta-btn").forEach(function (btn) {
+        const key = btn.getAttribute("data-upg");
+        const info = getUpgradeInfo(key);
+        const maxed = info.lv >= info.maxLv;
+        const canAfford = !maxed && meta.gold >= info.cost;
+        btn.querySelector('[data-role="lv"]').textContent = info.lv + "级";
+        btn.querySelector('[data-role="val"]').textContent = info.valText;
+        btn.querySelector('[data-role="cost"]').textContent = maxed ? "已满级" : (info.cost + "金");
+        btn.classList.toggle("can-afford", canAfford);
+        btn.classList.toggle("disabled", !canAfford);
+      });
     }
   }
 
-  // Main Animation Loop
-  let lastNow = performance.now();
-  const baseCamPos = new THREE.Vector3(0, 10.4, 13.6);
+  function buyUpgrade(key) {
+    const info = getUpgradeInfo(key);
+    if (info.lv >= info.maxLv || meta.gold < info.cost) return false;
+    meta.gold -= info.cost;
+    if (key === "atk") meta.atkLv = (meta.atkLv || 0) + 1;
+    else if (key === "squad") meta.squadLv = (meta.squadLv || 0) + 1;
+    else if (key === "rate") meta.rateLv = (meta.rateLv || 0) + 1;
+    saveMeta();
+    if (window.ZR_AUDIO) window.ZR_AUDIO.gatePositive();
+    if (state.mode === "title") {
+      state.squadCount = Math.max(3, getUpgradeInfo("squad").startCount);
+      rebuildSquadVisuals();
+    }
+    refreshAllMetaUI();
+    return true;
+  }
+
+  function renderStageList() {
+    stageListEl.innerHTML = "";
+    for (let i = 0; i < STAGES.length; i++) {
+      (function (idx) {
+        const s = STAGES[idx];
+        const unlocked = s.id <= meta.unlockedStage;
+        const cleared = meta.clearedStages.indexOf(s.id) !== -1;
+        const selected = idx === state.stageIdx;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "stage-item" + (selected ? " selected" : "") + (cleared ? " cleared" : "") + (!unlocked ? " locked" : "");
+        const tagTxt = selected ? "当前" : cleared ? "已通关" : unlocked ? "可挑战" : "未解锁";
+        btn.innerHTML =
+          '<div class="stage-item-left">' +
+          '<div class="stage-swatch" style="background:' + s.accent + '"></div>' +
+          '<div>' +
+          '<div class="stage-item-name">第 ' + s.id + ' 关 · ' + s.name + '</div>' +
+          '<div class="stage-item-desc">' + s.desc + '</div>' +
+          '</div></div>' +
+          '<span class="stage-item-tag">' + tagTxt + '</span>';
+        if (unlocked) {
+          btn.addEventListener("click", function () {
+            state.stageIdx = idx;
+            meta.selectedStage = s.id;
+            saveMeta();
+            applyStageTheme(s);
+            refreshAllMetaUI();
+            stageModal.classList.add("hidden");
+          });
+        }
+        stageListEl.appendChild(btn);
+      })(i);
+    }
+  }
+
+  [titleMetaStrip, victoryMetaStrip, defeatMetaStrip].forEach(function (strip) {
+    strip.addEventListener("click", function (e) {
+      const btn = e.target.closest(".meta-btn");
+      if (!btn) return;
+      buyUpgrade(btn.getAttribute("data-upg"));
+    });
+  });
+
+  btnStageSelect.addEventListener("click", function () {
+    renderStageList();
+    stageModal.classList.remove("hidden");
+  });
+  btnCloseStageModal.addEventListener("click", function () { stageModal.classList.add("hidden"); });
+  btnStart.addEventListener("click", function () { startRun(state.stageIdx); });
+  btnRetry.addEventListener("click", function () { startRun(state.stageIdx); });
+  btnNextStage.addEventListener("click", function () {
+    const nextIdx = Math.min(STAGES.length - 1, state.stageIdx + 1);
+    startRun(nextIdx);
+  });
+  btnVictoryHome.addEventListener("click", showTitleScreen);
+  btnDefeatHome.addEventListener("click", showTitleScreen);
+
+  btnMute.addEventListener("click", function () {
+    if (!window.ZR_AUDIO) return;
+    const muted = window.ZR_AUDIO.toggleMute();
+    btnMute.textContent = muted ? "🔇" : "🔊";
+  });
+
+  // ---------------- Pointer & Keyboard Controls ----------------
+  let dragging = false;
+  let lastClientX = 0;
+
+  shellEl.addEventListener("pointerdown", function (e) {
+    if (state.mode !== "playing") return;
+    if (e.target.closest("button")) return;
+    dragging = true;
+    lastClientX = e.clientX;
+  });
+  window.addEventListener("pointermove", function (e) {
+    if (!dragging || state.mode !== "playing") return;
+    const dx = e.clientX - lastClientX;
+    lastClientX = e.clientX;
+    const w = shellEl.clientWidth || 390;
+    state.targetX = Math.max(-ROAD_HALF, Math.min(ROAD_HALF, state.targetX + (dx / w) * 11.2));
+  });
+  window.addEventListener("pointerup", function () { dragging = false; });
+
+  const keys = { left: false, right: false };
+  window.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = true;
+    if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = true;
+  });
+  window.addEventListener("keyup", function (e) {
+    if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = false;
+    if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = false;
+  });
+
+  // ---------------- Main Update Loop ----------------
+  let lastTs = performance.now();
+  const SCROLL_SPEED = 11.5;
 
   function tick(now) {
     requestAnimationFrame(tick);
-    const rawDt = Math.min(0.05, (now - lastNow) / 1000);
-    lastNow = now;
+    const dt = Math.min(0.05, (now - lastTs) / 1000);
+    lastTs = now;
+    state.animTime += dt;
 
-    const dt = slowMoTimer > 0 ? rawDt * 0.35 : rawDt;
-    if (slowMoTimer > 0) slowMoTimer = Math.max(0, slowMoTimer - rawDt);
-
-    const scrollSpeed = gameState === "playing" ? 13.5 : 8.5;
-    roadTex.offset.y += (scrollSpeed * dt) / 10.8;
-    desertTex.offset.y += (scrollSpeed * dt) / 12.8;
-
-    scrollProps.forEach((p) => {
-      p.obj.position.z += scrollSpeed * dt;
-      if (p.obj.position.z > p.wrapZ) {
-        p.obj.position.z = p.resetZ;
-      }
-    });
-
-    // Squad 3D skeletal animation + lateral bank/tilt (even on title screen)
-    const tSec = now * 0.001;
-    recoilAmt = Math.max(0, recoilAmt - dt * 2.2);
-    const lateralVel = targetX - playerX;
-    const targetBank = THREE.MathUtils.clamp(-lateralVel * 0.14, -0.22, 0.22);
-    squadSoldiers.forEach((s) => {
-      if (s.rig && s.rig.mixer) {
-        s.rig.mixer.update(dt);
-      }
-      s.holder.position.y = 0;
-      s.holder.position.z = s.baseZ + recoilAmt * 0.28;
-      s.holder.rotation.z += (targetBank - s.holder.rotation.z) * Math.min(1, dt * 14);
-    });
-
-    if (hasCrown) {
-      crownAuraRing.rotation.z += dt * 2.2;
-      squadCrownSprite.position.y = 2.95 + Math.sin(tSec * 5) * 0.12;
+    const scrollSpd = state.mode === "playing" ? SCROLL_SPEED : 6.0;
+    if (roadTex) roadTex.offset.y += dt * (scrollSpd * 0.145);
+    if (groundTex) groundTex.offset.y += dt * (scrollSpd * 0.11);
+    for (let i = 0; i < scrollProps.length; i++) {
+      const p = scrollProps[i];
+      p.position.z += dt * scrollSpd;
+      if (p.position.z > 16) p.position.z -= 16 * 9.5;
     }
 
-    if (gameState === "playing") {
-      stageTime += dt;
-      const st = STAGES[currentStageIdx];
-      progressFill.style.width = Math.min(100, (stageTime / st.climaxTime) * 100) + "%";
-
-      // Keyboard movement
-      if (keys.left) targetX = Math.max(-LANE_LIMIT, targetX - 9.5 * dt);
-      if (keys.right) targetX = Math.min(LANE_LIMIT, targetX + 9.5 * dt);
-
-      playerX += (targetX - playerX) * Math.min(1, dt * 16);
-      squadGroup.position.x = playerX;
-
-      // Timeline spawning
-      timelineEvents.forEach((ev) => {
-        if (!ev.fired && stageTime >= ev.t) {
-          ev.fired = true;
-          ev.fn();
-        }
-      });
-
-      // Warning banner countdown
-      if (warningTimer > 0) {
-        warningTimer -= dt;
-        if (warningTimer <= 0) warningBanner.classList.add("hidden");
+    const posArr = ambientGeo.attributes.position.array;
+    const pStyle = currentTheme.particleStyle;
+    for (let i = 0; i < AMBIENT_COUNT; i++) {
+      let x = posArr[i * 3];
+      let y = posArr[i * 3 + 1];
+      let z = posArr[i * 3 + 2];
+      z += dt * (scrollSpd * 0.85);
+      if (pStyle === "snow") {
+        y -= dt * 2.8;
+        x += Math.sin(state.animTime * 2 + i) * dt * 1.1;
+      } else if (pStyle === "ember") {
+        y += dt * 3.2;
+        x += Math.cos(state.animTime * 3 + i) * dt * 0.9;
+      } else if (pStyle === "neon") {
+        y -= dt * 8.0;
+      } else {
+        y += Math.sin(state.animTime + i) * dt * 0.35;
       }
-
-      // Auto-fire & Thunder Crown lightning
-      handleFiring(dt);
-      if (hasCrown) {
-        crownTimer -= dt;
-        if (crownTimer <= 0) {
-          crownTimer = 1.25;
-          triggerChainLightning();
-        }
-      }
-
-      // Update Bullets & Collisions
-      for (let i = bullets.length - 1; i >= 0; i--) {
-        const b = bullets[i];
-        b.mesh.position.x += b.vx * dt;
-        b.mesh.position.z += b.vz * dt;
-        b.life -= dt;
-
-        let consumed = false;
-        const bx = b.mesh.position.x;
-        const bz = b.mesh.position.z;
-
-        // Check Boss
-        if (boss && !boss.dead) {
-          if (Math.abs(bx - boss.group.position.x) < 2.25 && Math.abs(bz - boss.group.position.z) < 1.8) {
-            damageBoss(b.dmg);
-            consumed = true;
-          }
-        }
-        // Check Crates
-        if (!consumed) {
-          for (let j = 0; j < crates.length; j++) {
-            const c = crates[j];
-            if (!c.dead && Math.abs(bx - c.group.position.x) < 1.45 && Math.abs(bz - c.group.position.z) < 1.25) {
-              damageCrate(c, b.dmg);
-              consumed = true;
-              break;
-            }
-          }
-        }
-        // Check Shootable Gates
-        if (!consumed) {
-          for (let j = 0; j < gates.length; j++) {
-            const g = gates[j];
-            if (!g.dead && g.shootable && Math.abs(bx - g.group.position.x) < g.width * 0.5 && Math.abs(bz - g.group.position.z) < 0.85) {
-              hitGate(g, b.dmg);
-              consumed = true;
-              break;
-            }
-          }
-        }
-        // Check Zombies
-        if (!consumed) {
-          for (let j = 0; j < zombies.length; j++) {
-            const z = zombies[j];
-            if (!z.dead && Math.abs(bx - z.group.position.x) < z.radius + 0.35 && Math.abs(bz - z.group.position.z) < 0.9) {
-              damageZombie(z, b.dmg);
-              consumed = true;
-              break;
-            }
-          }
-        }
-
-        if (consumed || b.life <= 0 || bz < -58) {
-          entitiesGroup.remove(b.mesh);
-          bullets.splice(i, 1);
-        }
-      }
-
-      // Update Crates
-      for (let i = crates.length - 1; i >= 0; i--) {
-        const c = crates[i];
-        if (c.dead) {
-          crates.splice(i, 1);
-          continue;
-        }
-        c.group.position.z += 5.4 * dt;
-        c.halo.rotation.z += dt * 1.8;
-        c.iconSprite.position.y = 2.4 + Math.sin(tSec * 4.5 + i) * 0.16;
-        if (c.hitFlash > 0) {
-          c.hitFlash -= dt;
-          const s = 1 + c.hitFlash * 1.1;
-          c.box.scale.set(s, s, s);
-        } else {
-          c.box.scale.set(1, 1, 1);
-        }
-        // Collide with squad if not broken
-        if (c.group.position.z >= squadGroup.position.z - 0.9 && c.group.position.z <= squadGroup.position.z + 1.2) {
-          if (Math.abs(c.group.position.x - playerX) < 1.85) {
-            c.dead = true;
-            entitiesGroup.remove(c.group);
-            crates.splice(i, 1);
-            squadCount = Math.max(0, squadCount - 2);
-            syncSquadVisuals(squadCount);
-            SoundFX.playSquadHurt();
-            screenShake = 0.25;
-            if (squadCount <= 0) triggerDefeat();
-            continue;
-          }
-        }
-        if (c.group.position.z > 10) {
-          entitiesGroup.remove(c.group);
-          crates.splice(i, 1);
-        }
-      }
-
-      // Update Gates
-      for (let i = gates.length - 1; i >= 0; i--) {
-        const g = gates[i];
-        if (g.dead) {
-          gates.splice(i, 1);
-          continue;
-        }
-        g.group.position.z += 5.8 * dt;
-        if (g.hitFlash > 0) {
-          g.hitFlash -= dt;
-          g.panel.scale.set(1.04, 1.04, 1);
-        } else {
-          g.panel.scale.set(1, 1, 1);
-        }
-        if (Math.abs(g.group.position.z - squadGroup.position.z) < 0.75) {
-          if (Math.abs(g.group.position.x - playerX) < g.width * 0.52) {
-            applyGatePass(g);
-            gates.splice(i, 1);
-            continue;
-          }
-        }
-        if (g.group.position.z > 10) {
-          entitiesGroup.remove(g.group);
-          gates.splice(i, 1);
-        }
-      }
-
-      // Update Zombies
-      let hordeSumZ = 0;
-      let hordeVisCount = 0;
-      for (let i = zombies.length - 1; i >= 0; i--) {
-        const z = zombies[i];
-        if (z.dead) {
-          zombies.splice(i, 1);
-          continue;
-        }
-        z.group.position.z += z.speed * dt;
-        // Slight steering toward player when close
-        if (z.group.position.z > -12 && !z.isHorde) {
-          const dx = playerX - z.group.position.x;
-          z.group.position.x += Math.sign(dx) * Math.min(Math.abs(dx), 1.4 * dt);
-        }
-        if (z.isHorde) {
-          hordeSumZ += z.group.position.z;
-          hordeVisCount++;
-        }
-
-        // True 3D skeletal animation update (lazy attach if GLB finished loading)
-        if (!z.rig) {
-          z.rig = acquireZombieRig(z.type);
-          if (z.rig) z.group.add(z.rig.wrapper);
-        }
-        if (z.rig && z.rig.mixer) {
-          z.rig.mixer.update(dt);
-        }
-        z.group.position.y = 0;
-
-        if (z.hitFlash > 0) {
-          z.hitFlash -= dt;
-          if (z.hitFlash <= 0) {
-            resetRigFlash(z.rig);
-          }
-        }
-
-        // Collision with squad
-        if (Math.abs(z.group.position.z - squadGroup.position.z) < 1.15 && Math.abs(z.group.position.x - playerX) < 1.45) {
-          z.dead = true;
-          if (z.rig) {
-            z.group.remove(z.rig.wrapper);
-            releaseZombieRig(z.type, z.rig);
-            z.rig = null;
-          }
-          entitiesGroup.remove(z.group);
-          zombies.splice(i, 1);
-          squadCount = Math.max(0, squadCount - z.damageSquad);
-          syncSquadVisuals(squadCount);
-          SoundFX.playSquadHurt();
-          screenShake = Math.max(screenShake, 0.22);
-          spawnBurst(squadGroup.position, 0xff3b30, 6, 4.0);
-          if (z.isHorde && hordeRemaining > 0) {
-            hordeRemaining = Math.max(0, hordeRemaining - 1);
-            updateHordeCounter();
-          }
-          if (squadCount <= 0) {
-            triggerDefeat();
-            break;
-          }
-          continue;
-        }
-        if (z.group.position.z > 10) {
-          if (z.rig) {
-            z.group.remove(z.rig.wrapper);
-            releaseZombieRig(z.type, z.rig);
-            z.rig = null;
-          }
-          entitiesGroup.remove(z.group);
-          zombies.splice(i, 1);
-        }
-      }
-
-      if (hordeCounterSprite && hordeVisCount > 0) {
-        hordeCounterSprite.position.z = hordeSumZ / hordeVisCount;
-        hordeCounterSprite.position.y = 3.25 + Math.sin(tSec * 4) * 0.15;
-      }
-
-      // Update Golden Titan Boss
-      if (boss && !boss.dead) {
-        boss.group.position.z += boss.speed * dt;
-        boss.phase += dt * 5.5;
-        if (!boss.rig) {
-          boss.rig = createBossRig();
-          if (boss.rig) boss.group.add(boss.rig.wrapper);
-        }
-        if (boss.rig && boss.rig.mixer) {
-          boss.rig.mixer.update(dt);
-        }
-        boss.group.position.y = 0;
-        boss.tickGroup.rotation.y += dt * 1.4;
-        boss.ring.material.opacity = 0.65 + Math.sin(tSec * 8) * 0.25;
-
-        if (boss.flashCooldown > 0) boss.flashCooldown -= dt;
-        if (boss.hitFlash > 0) {
-          boss.hitFlash -= dt;
-          if (boss.hitFlash <= 0) {
-            resetRigFlash(boss.rig);
-          }
-        }
-
-        if (boss.group.position.z >= squadGroup.position.z - 1.5) {
-          // Boss reached defense line!
-          squadCount = 0;
-          syncSquadVisuals(0);
-          screenShake = 0.6;
-          triggerDefeat();
-        }
-      }
+      if (z > 16) z = -60;
+      if (y < 0.2) y = 14;
+      if (y > 15) y = 0.5;
+      posArr[i * 3] = x;
+      posArr[i * 3 + 1] = y;
+      posArr[i * 3 + 2] = z;
     }
+    ambientGeo.attributes.position.needsUpdate = true;
 
-    // Update Particles
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const p = particles[i];
-      p.life -= dt;
-      p.mesh.position.x += p.vx * dt;
-      p.mesh.position.y += p.vy * dt;
-      p.mesh.position.z += p.vz * dt;
-      p.vy -= 14 * dt;
-      p.mesh.rotation.x += dt * 8;
-      p.mesh.rotation.y += dt * 6;
-      p.mesh.material.opacity = Math.max(0, p.life / p.maxLife);
-      if (p.life <= 0) {
-        entitiesGroup.remove(p.mesh);
-        particles.splice(i, 1);
-      }
-    }
-
-    // Update Lightning arcs
-    for (let i = lightningLines.length - 1; i >= 0; i--) {
-      const l = lightningLines[i];
-      l.life -= dt;
-      l.line.material.opacity = Math.max(0, l.life / 0.22);
-      if (l.life <= 0) {
-        scene.remove(l.line);
-        l.line.geometry.dispose();
-        lightningLines.splice(i, 1);
-      }
-    }
-
-    // Screen Shake
-    if (screenShake > 0) {
-      screenShake = Math.max(0, screenShake - dt * 1.8);
-      camera.position.set(
-        baseCamPos.x + (Math.random() - 0.5) * screenShake,
-        baseCamPos.y + (Math.random() - 0.5) * screenShake,
-        baseCamPos.z
-      );
+    const prevX = state.playerX;
+    if (state.mode === "playing") {
+      if (keys.left) state.targetX = Math.max(-ROAD_HALF, state.targetX - dt * 9.5);
+      if (keys.right) state.targetX = Math.min(ROAD_HALF, state.targetX + dt * 9.5);
+      state.playerX += (state.targetX - state.playerX) * Math.min(1, dt * 16);
     } else {
-      camera.position.copy(baseCamPos);
+      state.playerX = Math.sin(state.animTime * 0.8) * 0.65;
+    }
+    state.playerVx = (state.playerX - prevX) / Math.max(0.001, dt);
+    squadGroup.position.set(state.playerX, 0, PLAYER_Z);
+    squadBadge.mesh.position.x = state.playerX;
+
+    const tiltZ = Math.max(-0.22, Math.min(0.22, -state.playerVx * 0.025));
+    for (let i = 0; i < troopers.length; i++) {
+      const tr = troopers[i];
+      const fIdx = Math.floor((state.animTime * 9.5 + tr.phase) % 4);
+      if (tr.mesh.material !== heroFrameMats[fIdx]) {
+        tr.mesh.material = heroFrameMats[fIdx];
+      }
+      tr.mesh.rotation.z = tiltZ;
+      tr.mesh.position.y = 0.72 + Math.abs(Math.sin((state.animTime * 9.5 + tr.phase) * Math.PI * 0.5)) * 0.07;
+    }
+    if (crownMesh) {
+      crownMesh.position.y = 1.82 + Math.sin(state.animTime * 5.2) * 0.09;
+    }
+
+    if (state.mode === "playing") {
+      updatePlaying(dt);
+    }
+
+    if (state.shakeTime > 0) {
+      state.shakeTime -= dt;
+      const sx = (Math.random() - 0.5) * state.shakeMag;
+      const sy = (Math.random() - 0.5) * state.shakeMag;
+      camera.position.set(sx, 10.2 + sy, 16.2);
+      if (state.shakeTime <= 0) state.shakeMag = 0;
+    } else {
+      camera.position.set(0, 10.2, 16.2);
     }
 
     renderer.render(scene, camera);
   }
 
-  // Initial squad preview on live title highway
-  syncSquadVisuals(3);
-  requestAnimationFrame(tick);
+  function updatePlaying(dt) {
+    const stage = getStage();
+    state.stageTime += dt;
 
-  // Read-only telemetry & QA helper
-  window.__ZOMBIE_RUSH__ = {
-    getState() {
+    const prog = state.bossSpawned ? 100 : Math.min(98, (state.stageTime / stage.climaxTime) * 100);
+    progressFill.style.width = prog + "%";
+
+    if (!state.bossSpawned) {
+      state.waveTimer -= dt;
+      if (state.waveTimer <= 0 && state.waveIdx < 5) {
+        spawnStageWave(state.waveIdx);
+        state.waveIdx++;
+        state.waveTimer = stage.climaxTime / 5.4;
+      }
+      if (state.stageTime >= stage.climaxTime) {
+        spawnBoss();
+      }
+    }
+
+    const w = WEAPONS[state.weaponId];
+    const rateMult = getUpgradeInfo("rate").mult * (state.hasCrown ? 1.25 : 1.0);
+    state.fireTimer -= dt;
+    if (state.fireTimer <= 0) {
+      state.fireTimer = 1 / (w.rate * rateMult);
+      fireSquad();
+    }
+
+    if (state.muzzleTimer > 0) {
+      state.muzzleTimer -= dt;
+      muzzleMat.opacity = Math.min(0.9, state.muzzleTimer * 15);
+    } else {
+      muzzleMat.opacity = 0;
+    }
+    if (state.laserTimer > 0) {
+      state.laserTimer -= dt;
+      laserGroup.visible = true;
+      laserGroup.position.set(state.laserX, 0.92, PLAYER_Z - state.laserLen * 0.5 - 0.6);
+      laserCore.scale.set(1, state.laserLen, 1);
+      laserGlow.scale.set(1 + Math.sin(state.animTime * 40) * 0.12, state.laserLen, 1);
+    } else {
+      laserGroup.visible = false;
+    }
+
+    for (let i = crates.length - 1; i >= 0; i--) {
+      const c = crates[i];
+      c.group.position.z += dt * 7.2;
+      c.iconMesh.position.y = (c.isMega ? 3.55 : 3.05) + Math.sin(state.animTime * 4.5 + i) * 0.14;
+      if (c.hitFlash > 0) {
+        c.hitFlash -= dt;
+        c.box.scale.setScalar(1.06);
+      } else {
+        c.box.scale.setScalar(1.0);
+      }
+      if (c.group.position.z > PLAYER_Z + 1.5) {
+        entityGroup.remove(c.group);
+        crates.splice(i, 1);
+      }
+    }
+
+    for (let i = gates.length - 1; i >= 0; i--) {
+      const g = gates[i];
+      g.group.position.z += dt * 7.6;
+      if (g.moving) {
+        g.group.position.x = Math.max(-2.35, Math.min(2.35, g.baseX * 0.35 + Math.sin(state.animTime * g.moveSpeed + g.movePhase) * g.moveAmp));
+      }
+      if (!g.triggered && Math.abs(g.group.position.z - PLAYER_Z) < 0.85 && Math.abs(g.group.position.x - state.playerX) < g.halfW + 0.35) {
+        g.triggered = true;
+        let delta = 0;
+        if (g.op === "mul") delta = state.squadCount * (g.value - 1);
+        else if (g.op === "div") delta = -Math.max(1, Math.floor(state.squadCount / 2));
+        else delta = g.value;
+        if (delta >= 0 && window.ZR_AUDIO) window.ZR_AUDIO.gatePositive();
+        else if (delta < 0 && window.ZR_AUDIO) window.ZR_AUDIO.gateNegative();
+        changeSquad(delta, g.group.position.clone().setY(2.2), delta >= 0 ? "blue" : "red");
+        entityGroup.remove(g.group);
+        gates.splice(i, 1);
+        continue;
+      }
+      if (g.group.position.z > PLAYER_Z + 3) {
+        entityGroup.remove(g.group);
+        gates.splice(i, 1);
+      }
+    }
+
+    for (let i = barricades.length - 1; i >= 0; i--) {
+      const bar = barricades[i];
+      bar.group.position.z += dt * 8.0;
+      if (!bar.triggered && Math.abs(bar.group.position.z - PLAYER_Z) < 0.85 && Math.abs(bar.group.position.x - state.playerX) < bar.halfW + 0.35) {
+        bar.triggered = true;
+        const loss = -Math.max(1, Math.ceil(state.squadCount * 0.25));
+        triggerShake(0.32, 0.28);
+        triggerDamageFlash();
+        if (window.ZR_AUDIO) window.ZR_AUDIO.gateNegative();
+        showCallout("撞上路障！", bar.group.position.clone().setY(2.4), "red");
+        changeSquad(loss, bar.group.position.clone().setY(1.8), "red");
+      }
+      if (bar.group.position.z > PLAYER_Z + 3) {
+        entityGroup.remove(bar.group);
+        barricades.splice(i, 1);
+      }
+    }
+
+    for (let i = zombies.length - 1; i >= 0; i--) {
+      const z = zombies[i];
+      z.group.position.z += dt * z.speed;
+      if (z.group.position.z > -10) {
+        const dx = state.playerX - z.group.position.x;
+        z.group.position.x += Math.sign(dx) * Math.min(Math.abs(dx), dt * 1.45);
+      }
+
+      if (z.hitFlash > 0) z.hitFlash -= dt;
+
+      if (z.type === "brute" || z.type === "shield_brute") {
+        z.mesh.material = z.hitFlash > 0 ? bruteFlashMat : bruteMat;
+        z.mesh.position.y = 0.98 + Math.abs(Math.sin(state.animTime * 6.5 + z.phase)) * 0.10;
+      } else {
+        const fIdx = Math.floor((state.animTime * 8.5 + z.phase) % 4);
+        const set = z.hitFlash > 0 ? zombieFlashMats : (z.type === "bomber" ? bomberFrameMats : zombieFrameMats);
+        if (z.mesh.material !== set[fIdx]) z.mesh.material = set[fIdx];
+        z.mesh.position.y = 0.72 + Math.abs(Math.sin(state.animTime * 8.5 + z.phase)) * 0.08;
+      }
+
+      if (z.group.position.z >= PLAYER_Z - 0.55) {
+        const nearX = Math.abs(z.group.position.x - state.playerX) < 1.35 + z.radius;
+        if (nearX) {
+          const loss = z.type === "bomber" ? -2 : (z.type === "brute" || z.type === "shield_brute") ? -2 : -1;
+          triggerShake(0.2, 0.18);
+          triggerDamageFlash();
+          if (z.type === "bomber") spawnSparks(z.group.position.x, 0.9, z.group.position.z, 0x55ff22, 14);
+          changeSquad(loss, z.group.position.clone().setY(1.8), "red");
+        }
+        entityGroup.remove(z.group);
+        zombies.splice(i, 1);
+      }
+    }
+
+    if (state.boss) {
+      const b = state.boss;
+      state.bossFightElapsed += dt;
+      b.secDmgTimer += dt;
+      if (b.secDmgTimer >= 1.0) {
+        b.secDmgTimer = 0;
+        b.secDmgBucket = 0;
+      }
+
+      if (b.group.position.z < b.targetZ) {
+        b.group.position.z += dt * 5.2;
+      } else {
+        b.group.position.x = -1.75 + Math.sin(state.animTime * 0.75) * 0.55;
+        b.mesh.scale.set(1 + Math.sin(state.animTime * 4.0) * 0.025, 1 - Math.sin(state.animTime * 4.0) * 0.025, 1);
+      }
+      b.aura.rotation.z += dt * 1.4;
+      if (b.shieldActive) {
+        b.shieldDome.rotation.y += dt * 1.8;
+        b.shieldTimer -= dt;
+        if (b.shieldTimer <= 0) {
+          b.shieldActive = false;
+          b.shieldDome.visible = false;
+          updateBossHud();
+        }
+      }
+      if (b.hitFlash > 0) {
+        b.hitFlash -= dt;
+        b.bossMat.color.setRGB(2.0, 2.0, 2.0);
+      } else {
+        b.bossMat.color.setRGB(1, 1, 1);
+      }
+
+      b.skillCooldown -= dt;
+      if (b.skillCooldown <= 0 && b.group.position.z >= b.targetZ - 2) {
+        spawnBossTelegraph();
+        if (b.enragedTriggered) {
+          setTimeout(function () {
+            if (state.mode === "playing" && state.boss) spawnBossTelegraph(state.playerX < 0 ? 2.05 : -2.05);
+          }, 850);
+          b.skillCooldown = 3.2;
+        } else {
+          b.skillCooldown = 3.8 + Math.random() * 0.7;
+        }
+      }
+
+      if (state.hordeLeft > 0) {
+        state.hordeSpawnTimer -= dt;
+        if (state.hordeSpawnTimer <= 0) {
+          state.hordeSpawnTimer = 0.42;
+          const batch = Math.min(state.hordeLeft, 2);
+          for (let k = 0; k < batch; k++) {
+            spawnZombie(1.1 + Math.random() * 2.5, -34 - Math.random() * 4, stage.mechanics.bombers && Math.random() < 0.25 ? "bomber" : "walker");
+          }
+          state.hordeLeft -= batch;
+        }
+      }
+      state.climaxGateTimer -= dt;
+      if (state.climaxGateTimer <= 0) {
+        state.climaxGateTimer = 7.5;
+        spawnGate(2.05, -36, -2, "add", stage.mechanics.movingGates, true);
+      }
+    }
+
+    for (let i = telegraphs.length - 1; i >= 0; i--) {
+      const tg = telegraphs[i];
+      if (!tg.detonated) {
+        tg.elapsed += dt;
+        const ratio = Math.min(1, tg.elapsed / tg.duration);
+        tg.fillZone.scale.set(ratio, 1, 1);
+        if (tg.isSweep) {
+          tg.x = -3.2 + ratio * 6.4;
+          tg.group.position.x = tg.x;
+        }
+        if (tg.elapsed >= tg.duration) {
+          tg.detonated = true;
+          telegraphBanner.classList.add("hidden");
+          const color = tg.type === "ice" ? 0x80ecff : tg.type === "venom" ? 0x55ff22 : 0xff4500;
+          spawnSparks(tg.x, 0.9, PLAYER_Z - 1.0, color, 22);
+          triggerShake(0.35, 0.3);
+          if (window.ZR_AUDIO) window.ZR_AUDIO.crateBreak();
+
+          if (Math.abs(state.playerX - tg.x) < tg.width * 0.5 + 0.35) {
+            const loss = -Math.max(1, Math.ceil(state.squadCount * 0.30));
+            triggerDamageFlash();
+            showCallout("重创！", new THREE.Vector3(state.playerX, 2.5, PLAYER_Z), "red");
+            changeSquad(loss, new THREE.Vector3(state.playerX, 1.8, PLAYER_Z), "red");
+          } else {
+            showCallout("完美闪避！", new THREE.Vector3(state.playerX, 2.4, PLAYER_Z), "green");
+          }
+          if (tg.type === "venom") {
+            spawnZombie(tg.x - 0.6, PLAYER_Z - 10, "bomber");
+            spawnZombie(tg.x + 0.6, PLAYER_Z - 12, "bomber");
+          }
+        }
+      } else {
+        tg.fadeTimer -= dt;
+        tg.baseMat.opacity = Math.max(0, tg.fadeTimer * 0.6);
+        if (tg.fadeTimer <= 0) {
+          fxGroup.remove(tg.group);
+          telegraphs.splice(i, 1);
+        }
+      }
+    }
+
+    for (let i = bullets.length - 1; i >= 0; i--) {
+      const b = bullets[i];
+      b.mesh.position.x += b.vx * dt;
+      b.mesh.position.z += b.vz * dt;
+      b.life -= dt;
+      let hit = false;
+
+      if (state.boss) {
+        const bp = state.boss.group.position;
+        if (Math.abs(b.mesh.position.z - bp.z) < 2.2 && Math.abs(b.mesh.position.x - bp.x) < 2.3) {
+          damageBoss(b.dmg);
+          hit = true;
+        }
+      }
+      if (!hit) {
+        for (let bi = 0; bi < barricades.length; bi++) {
+          const bar = barricades[bi];
+          if (Math.abs(b.mesh.position.z - bar.group.position.z) < 0.7 && Math.abs(b.mesh.position.x - bar.group.position.x) < bar.halfW) {
+            spawnSparks(b.mesh.position.x, 0.8, b.mesh.position.z, 0xffd700, 2);
+            hit = true;
+            break;
+          }
+        }
+      }
+      if (!hit) {
+        for (let ci = 0; ci < crates.length; ci++) {
+          const c = crates[ci];
+          if (Math.abs(b.mesh.position.z - c.group.position.z) < c.halfW + 0.25 && Math.abs(b.mesh.position.x - c.group.position.x) < c.halfW + 0.2) {
+            hitCrate(c, b.dmg);
+            hit = true;
+            break;
+          }
+        }
+      }
+      if (!hit) {
+        for (let gi = 0; gi < gates.length; gi++) {
+          const g = gates[gi];
+          if (g.shootable && !g.triggered && Math.abs(b.mesh.position.z - g.group.position.z) < 0.55 && Math.abs(b.mesh.position.x - g.group.position.x) < g.halfW) {
+            hitGate(g, 1);
+            hit = true;
+            break;
+          }
+        }
+      }
+      if (!hit) {
+        for (let zi = zombies.length - 1; zi >= 0; zi--) {
+          const z = zombies[zi];
+          if (Math.abs(b.mesh.position.z - z.group.position.z) < z.radius + 0.35 && Math.abs(b.mesh.position.x - z.group.position.x) < z.radius + 0.25) {
+            hitZombie(z, b.dmg);
+            hit = true;
+            break;
+          }
+        }
+      }
+
+      if (hit || b.life <= 0) {
+        fxGroup.remove(b.mesh);
+        bullets.splice(i, 1);
+      }
+    }
+
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const s = sparks[i];
+      s.mesh.position.x += s.vx * dt;
+      s.mesh.position.y += s.vy * dt;
+      s.mesh.position.z += s.vz * dt;
+      s.vy -= dt * 16;
+      s.life -= dt;
+      if (s.life <= 0) {
+        fxGroup.remove(s.mesh);
+        sparks.splice(i, 1);
+      }
+    }
+  }
+
+  // ---------------- Verification & Debug Hooks ----------------
+  window.__ZR = {
+    getState: function () {
       return {
-        state: gameState,
-        stage: STAGES[currentStageIdx].id,
-        stageTime: Number(stageTime.toFixed(2)),
-        squadCount,
-        weaponTier,
-        weaponName: WEAPONS[weaponTier].name,
-        hasCrown,
-        bossActive: Boolean(boss && !boss.dead),
-        bossHp: boss ? Math.ceil(boss.hp) : 0,
-        bossMaxHp: boss ? boss.maxHp : 0,
-        hordeRemaining,
-        gatesFlipped,
-        cratesBroken,
-        kills,
-        assetsLoaded: assetsLoadedCount,
-        totalAssets,
-        modelsLoaded: modelsLoadedCount,
-        totalModels,
-        meshCount: (() => {
-          let c = 0;
-          squadSoldiers.forEach((s) => { if (s.rig) s.rig.model.traverse((n) => { if (n.isMesh && n.visible) c++; }); });
-          zombies.forEach((z) => { if (z.rig) z.rig.wrapper.traverse((n) => { if (n.isMesh && n.visible) c++; }); });
-          if (boss && boss.rig) boss.rig.wrapper.traverse((n) => { if (n.isMesh && n.visible) c++; });
-          return c;
-        })(),
-        activeMixers:
-          squadSoldiers.filter((s) => s.rig && s.rig.mixer).length +
-          zombies.filter((z) => !z.dead && z.rig && z.rig.mixer).length +
-          (boss && !boss.dead && boss.rig && boss.rig.mixer ? 1 : 0),
-        sampleAnimTime: Number((
-          (squadSoldiers[0] && squadSoldiers[0].rig && squadSoldiers[0].rig.action ? squadSoldiers[0].rig.action.time : 0) +
-          (zombies[0] && zombies[0].rig && zombies[0].rig.action ? zombies[0].rig.action.time : 0)
-        ).toFixed(3)),
-        playerX: Number(playerX.toFixed(2)),
+        mode: state.mode,
+        stageId: getStage().id,
+        stageName: getStage().name,
+        squadCount: state.squadCount,
+        weaponId: state.weaponId,
+        hasCrown: state.hasCrown,
+        gold: meta.gold,
+        meta: Object.assign({}, meta),
+        zombies: zombies.length,
+        crates: crates.length,
+        gates: gates.length,
+        barricades: barricades.length,
+        telegraphs: telegraphs.length,
+        boss: state.boss ? {
+          name: state.boss.name,
+          hp: Math.ceil(state.boss.hp),
+          maxHp: state.boss.maxHp,
+          shieldTriggered: state.boss.shieldTriggered,
+          shieldActive: state.boss.shieldActive,
+          elapsed: Number(state.bossFightElapsed.toFixed(2)),
+        } : null,
+        loadedAssets: Object.keys(loadedImages).length,
       };
     },
-    setTargetX(x) {
-      targetX = THREE.MathUtils.clamp(x, -LANE_LIMIT, LANE_LIMIT);
+    unlockAll: function () {
+      meta.unlockedStage = 5;
+      saveMeta();
+      refreshAllMetaUI();
     },
-    triggerClimaxNow() {
-      if (gameState === "playing" && !climaxTriggered) {
-        // Equip laser & crown for vibrant climax showcase if not yet equipped
-        if (weaponTier < 4) {
-          weaponTier = 4;
-          updateWeaponHud();
-        }
-        if (!hasCrown) {
-          hasCrown = true;
-          crownAuraRing.visible = true;
-          squadCrownSprite.visible = true;
-          crownBadge.classList.remove("hidden");
-        }
-        if (squadCount < 12) {
-          squadCount = 12;
-          syncSquadVisuals(squadCount);
-        }
-        triggerDualLaneClimax(STAGES[currentStageIdx]);
+    addGold: function (n) {
+      meta.gold += n;
+      saveMeta();
+      refreshAllMetaUI();
+      hudGold.textContent = meta.gold + "金";
+    },
+    buyUpgrade: function (k) { return buyUpgrade(k); },
+    startStage: function (stageNum) { startRun(stageNum - 1); },
+    showTitle: function () { showTitleScreen(); },
+    setPlayerX: function (x) { state.targetX = x; state.playerX = x; },
+    equipMax: function (squad) {
+      state.weaponId = 4;
+      state.hasCrown = true;
+      state.squadCount = squad || 12;
+      state.maxSquad = Math.max(state.maxSquad, state.squadCount);
+      crownBadge.classList.remove("hidden");
+      updateWeaponHud();
+      rebuildSquadVisuals();
+    },
+    jumpToBoss: function () {
+      if (!state.bossSpawned) {
+        state.stageTime = getStage().climaxTime;
+        spawnBoss();
+      }
+      if (state.boss) state.boss.group.position.z = state.boss.targetZ;
+    },
+    triggerBossTelegraph: function (lane) {
+      if (state.boss) spawnBossTelegraph(lane);
+    },
+    spawnDemoBarricadeAndGate: function () {
+      spawnBarricade(-2.0, -18);
+      spawnGate(2.05, -22, -2, "add", true, true);
+    },
+    spawnDemoStage1Scene: function () {
+      spawnCrate(-2.1, -15, 69, "weapon", 3, "火神加特林");
+      spawnGate(2.1, -17, -2, "add", false, true);
+      for (let i = 0; i < 8; i++) {
+        spawnZombie(-2.6 + (i % 4) * 1.65 + (Math.random() - 0.5) * 0.35, -7.5 - Math.floor(i / 4) * 3.2 - Math.random() * 1.0, "walker");
+      }
+    },
+    hideWarning: function () { warningBanner.classList.add("hidden"); },
+    spawnDemoZombies: function (n) {
+      for (let i = 0; i < (n || 8); i++) {
+        spawnZombie(-2.6 + (i % 4) * 1.65 + (Math.random() - 0.5) * 0.4, -10 - Math.floor(i / 4) * 3.8 - Math.random() * 1.5, "walker");
       }
     },
   };
+
+  // Boot
+  showTitleScreen();
+  requestAnimationFrame(tick);
 })();

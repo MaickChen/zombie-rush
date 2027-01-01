@@ -4,13 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>尸潮倍增：破晓防线</title>
-  <link rel="icon" type="image/png" href="assets/gear_crown.png" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" type="image/png" href="assets/gear_crown.png?v=20270101v2" />
+  <link rel="stylesheet" href="style.css?v=20270101v2" />
 </head>
 <body>
   <div id="app">
     <div id="game-shell">
       <canvas id="game-canvas"></canvas>
+
+      <!-- Red damage screen flash -->
+      <div id="damage-flash"></div>
 
       <!-- Floating world-projected callouts -->
       <div id="callout-layer"></div>
@@ -18,38 +21,48 @@
       <!-- In-game HUD -->
       <div id="hud" class="hidden">
         <div class="hud-top-stack">
-        <div class="hud-top">
-          <div class="hud-pill stage-pill" id="hud-stage">第 1 关</div>
-          <div class="hud-pill weapon-pill">
-            <img id="hud-weapon-icon" src="assets/hero.png" alt="" />
-            <span id="hud-weapon-name">突击步枪</span>
+          <div class="hud-top">
+            <div class="hud-pill stage-pill" id="hud-stage">第 1 关</div>
+            <div class="hud-pill weapon-pill">
+              <img id="hud-weapon-icon" src="assets/hero.png?v=20270101v2" alt="" />
+              <span id="hud-weapon-name">突击步枪</span>
+            </div>
+            <div class="hud-pill score-pill">
+              <span class="coin-dot"></span>
+              <span id="hud-gold">0金</span>
+            </div>
+            <button id="btn-mute" class="mute-btn" aria-label="静音切换">🔊</button>
           </div>
-          <div class="hud-pill score-pill">
-            <span class="coin-dot"></span>
-            <span id="hud-gold">0</span>
+
+          <!-- Boss HP & Shield Bar -->
+          <div id="boss-bar-wrap" class="hidden">
+            <div class="boss-bar-head">
+              <div class="boss-title-group">
+                <span class="boss-name" id="boss-name">黄金泰坦</span>
+                <span class="boss-shield-tag hidden" id="boss-shield-tag">护盾激活</span>
+              </div>
+              <span class="boss-hp-text" id="boss-hp-text">15000 / 15000</span>
+            </div>
+            <div class="boss-bar-track">
+              <div class="boss-bar-fill" id="boss-bar-fill"></div>
+              <div class="boss-shield-fill hidden" id="boss-shield-fill"></div>
+            </div>
           </div>
-          <button id="btn-mute" class="mute-btn" aria-label="静音切换">🔊</button>
+
+          <!-- Active Boss Skill Telegraph Pill -->
+          <div id="telegraph-banner" class="hidden">
+            <span class="telegraph-icon">⚠️</span>
+            <span id="telegraph-text">躲避红区！重拳砸地</span>
+          </div>
+
+          <!-- Crown active badge -->
+          <div id="crown-badge" class="hidden">
+            <img src="assets/gear_crown.png?v=20270101v2" alt="" />
+            <span>雷霆王冠</span>
+          </div>
         </div>
 
-        <!-- Boss HP Bar -->
-        <div id="boss-bar-wrap" class="hidden">
-          <div class="boss-bar-head">
-            <span class="boss-name">黄金泰坦</span>
-            <span class="boss-hp-text" id="boss-hp-text">4600 / 4600</span>
-          </div>
-          <div class="boss-bar-track">
-            <div class="boss-bar-fill" id="boss-bar-fill"></div>
-          </div>
-        </div>
-
-        <!-- Crown active badge -->
-        <div id="crown-badge" class="hidden">
-          <img src="assets/gear_crown.png" alt="" />
-          <span>雷霆王冠</span>
-        </div>
-
-        </div>
-        <!-- Bottom subtle squad & progress bar -->
+        <!-- Bottom subtle progress bar -->
         <div class="hud-bottom-strip">
           <div class="progress-track">
             <div class="progress-fill" id="stage-progress-fill"></div>
@@ -61,24 +74,64 @@
       <!-- High-energy Boss Warning Banner -->
       <div id="warning-banner" class="hidden">
         <div class="hazard-stripe"></div>
-        <div class="warning-text">高能预警！黄金泰坦逼近</div>
+        <div class="warning-text" id="warning-text">高能预警！黄金泰坦逼近</div>
         <div class="hazard-stripe"></div>
       </div>
 
       <!-- Title Screen Overlay -->
       <div id="title-overlay" class="overlay">
-        <div class="title-top-badge">末日废土 · 3D 突围</div>
+        <div class="title-header-row">
+          <button id="btn-stage-select" class="stage-select-btn" type="button">
+            <span class="stage-dot" id="title-stage-dot"></span>
+            <span id="title-stage-label">第 1/5 关 · 破晓高速 ▾</span>
+          </button>
+          <div class="title-gold-pill">
+            <span class="coin-dot"></span>
+            <span id="title-gold-val">120金</span>
+          </div>
+        </div>
+
         <div class="title-hero-block">
           <h1 class="game-title">尸潮倍增<span class="title-colon">：</span><br /><span class="title-accent">破晓防线</span></h1>
           <p class="game-subtitle">射爆数字门 · 横扫废土路</p>
         </div>
 
-        <div class="title-cta-block">
-          <button id="btn-start" class="cta-btn pulse-btn">开始突围</button>
+        <div class="title-bottom-dock">
+          <!-- Minimalist 3-Button Gold Meta Upgrade Strip -->
+          <div class="meta-strip" id="title-meta-strip">
+            <button class="meta-btn" data-upg="atk" type="button">
+              <div class="meta-top"><span class="meta-name">基础攻击</span><span class="meta-lv" data-role="lv">0级</span></div>
+              <div class="meta-val" data-role="val">+0%</div>
+              <div class="meta-cost" data-role="cost">50金</div>
+            </button>
+            <button class="meta-btn" data-upg="squad" type="button">
+              <div class="meta-top"><span class="meta-name">开局人数</span><span class="meta-lv" data-role="lv">0级</span></div>
+              <div class="meta-val" data-role="val">1人</div>
+              <div class="meta-cost" data-role="cost">80金</div>
+            </button>
+            <button class="meta-btn" data-upg="rate" type="button">
+              <div class="meta-top"><span class="meta-name">射速强化</span><span class="meta-lv" data-role="lv">0级</span></div>
+              <div class="meta-val" data-role="val">+0%</div>
+              <div class="meta-cost" data-role="cost">60金</div>
+            </button>
+          </div>
+
+          <button id="btn-start" class="cta-btn pulse-btn" type="button">开始突围</button>
           <div class="drag-hint">
             <span class="hand-icon">👆</span>
-            <span>左右滑动 集火破箱</span>
+            <span>左右滑动 走位闪避与破箱</span>
           </div>
+        </div>
+      </div>
+
+      <!-- 5-Stage Selector Modal -->
+      <div id="stage-modal" class="overlay modal-overlay hidden">
+        <div class="result-card stage-modal-card">
+          <div class="stage-modal-head">
+            <h2 class="stage-modal-title">选择战区</h2>
+            <button id="btn-close-stage-modal" class="close-x-btn" type="button" aria-label="关闭">✕</button>
+          </div>
+          <div id="stage-list" class="stage-list"></div>
         </div>
       </div>
 
@@ -99,12 +152,14 @@
             </div>
             <div class="stat-box">
               <div class="stat-label">通关赏金</div>
-              <div class="stat-val gold-val" id="v-bounty">+500</div>
+              <div class="stat-val gold-val" id="v-bounty">+180金</div>
             </div>
           </div>
+          <div class="modal-gold-row">当前金币：<strong id="v-total-gold">0金</strong></div>
+          <div class="meta-strip compact-meta" id="victory-meta-strip"></div>
           <div class="result-actions">
-            <button id="btn-claim" class="cta-btn gold-btn">领取赏金</button>
-            <button id="btn-next" class="cta-btn">下一关</button>
+            <button id="btn-next-stage" class="cta-btn" type="button">下一关</button>
+            <button id="btn-victory-home" class="cta-btn ghost-btn" type="button">返回主页</button>
           </div>
         </div>
       </div>
@@ -112,35 +167,36 @@
       <!-- Defeat Overlay -->
       <div id="defeat-overlay" class="overlay modal-overlay hidden">
         <div class="result-card defeat-card">
-          <div class="result-badge danger">DEFEAT</div>
-          <h2 class="result-title">小队覆灭</h2>
-          <p class="result-sub">就差一点！</p>
+          <div class="result-badge defeat-badge">DEFENSE BREACHED</div>
+          <h2 class="result-title">小队全灭</h2>
+          <p class="result-sub" id="defeat-sub">升级强化后再战</p>
           <div class="result-stats">
             <div class="stat-box">
               <div class="stat-label">击杀尸潮</div>
               <div class="stat-val" id="d-kills">0</div>
             </div>
             <div class="stat-box">
-              <div class="stat-label">当前武器</div>
-              <div class="stat-val" id="d-weapon">突击步枪</div>
+              <div class="stat-label">推进进度</div>
+              <div class="stat-val" id="d-progress">0%</div>
             </div>
             <div class="stat-box">
-              <div class="stat-label">获得金币</div>
-              <div class="stat-val gold-val" id="d-gold">0</div>
+              <div class="stat-label">战利品</div>
+              <div class="stat-val gold-val" id="d-gold">+0金</div>
             </div>
           </div>
+          <div class="modal-gold-row">当前金币：<strong id="d-total-gold">0金</strong></div>
+          <div class="meta-strip compact-meta" id="defeat-meta-strip"></div>
           <div class="result-actions">
-            <button id="btn-retry" class="cta-btn">再战一局</button>
+            <button id="btn-retry" class="cta-btn retry-btn" type="button">再战一局</button>
+            <button id="btn-defeat-home" class="cta-btn ghost-btn" type="button">返回主页</button>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <script src="vendor/three.min.js"></script>
-  <script src="vendor/GLTFLoader.js"></script>
-  <script src="vendor/SkeletonUtils.js"></script>
-  <script src="audio.js"></script>
-  <script src="game.js"></script>
+  <script src="vendor/three.min.js?v=20270101v2"></script>
+  <script src="audio.js?v=20270101v2"></script>
+  <script src="game.js?v=20270101v2"></script>
 </body>
 </html>
