@@ -4,19 +4,19 @@
   const STORAGE_KEY = "zr_meta_v2";
 
   const ASSETS = {
-    hero: "assets/hero.png?v=20270101v2",
-    heroSheet: "assets/hero_run_sheet.png?v=20270101v2",
-    zombieSheet: "assets/zombie_run_sheet.png?v=20270101v2",
-    brute: "assets/zombie_brute.png?v=20270101v2",
-    boss_titan: "assets/boss_titan.png?v=20270101v2",
-    boss_frost: "assets/boss_frost.png?v=20270101v2",
-    boss_venom: "assets/boss_venom.png?v=20270101v2",
-    boss_lava: "assets/boss_lava.png?v=20270101v2",
-    boss_overlord: "assets/boss_overlord.png?v=20270101v2",
-    shotgun: "assets/weapon_shotgun.png?v=20270101v2",
-    gatling: "assets/weapon_gatling.png?v=20270101v2",
-    laser: "assets/weapon_laser.png?v=20270101v2",
-    crown: "assets/gear_crown.png?v=20270101v2",
+    hero: "assets/hero.png?v=20270101v2b",
+    heroSheet: "assets/hero_run_sheet.png?v=20270101v2b",
+    zombieSheet: "assets/zombie_run_sheet.png?v=20270101v2b",
+    brute: "assets/zombie_brute.png?v=20270101v2b",
+    boss_titan: "assets/boss_titan.png?v=20270101v2b",
+    boss_frost: "assets/boss_frost.png?v=20270101v2b",
+    boss_venom: "assets/boss_venom.png?v=20270101v2b",
+    boss_lava: "assets/boss_lava.png?v=20270101v2b",
+    boss_overlord: "assets/boss_overlord.png?v=20270101v2b",
+    shotgun: "assets/weapon_shotgun.png?v=20270101v2b",
+    gatling: "assets/weapon_gatling.png?v=20270101v2b",
+    laser: "assets/weapon_laser.png?v=20270101v2b",
+    crown: "assets/gear_crown.png?v=20270101v2b",
   };
 
   const WEAPONS = {
@@ -1878,7 +1878,7 @@
 
   function tick(now) {
     requestAnimationFrame(tick);
-    const dt = Math.min(0.05, (now - lastTs) / 1000);
+    const dt = Math.max(0, Math.min(0.05, (now - lastTs) / 1000));
     lastTs = now;
     state.animTime += dt;
 
@@ -1933,7 +1933,7 @@
     const tiltZ = Math.max(-0.22, Math.min(0.22, -state.playerVx * 0.025));
     for (let i = 0; i < troopers.length; i++) {
       const tr = troopers[i];
-      const fIdx = Math.floor((state.animTime * 9.5 + tr.phase) % 4);
+      const fIdx = ((Math.floor(state.animTime * 9.5 + tr.phase) % 4) + 4) % 4;
       if (tr.mesh.material !== heroFrameMats[fIdx]) {
         tr.mesh.material = heroFrameMats[fIdx];
       }
@@ -2077,7 +2077,7 @@
         z.mesh.material = z.hitFlash > 0 ? bruteFlashMat : bruteMat;
         z.mesh.position.y = 0.98 + Math.abs(Math.sin(state.animTime * 6.5 + z.phase)) * 0.10;
       } else {
-        const fIdx = Math.floor((state.animTime * 8.5 + z.phase) % 4);
+        const fIdx = ((Math.floor(state.animTime * 8.5 + z.phase) % 4) + 4) % 4;
         const set = z.hitFlash > 0 ? zombieFlashMats : (z.type === "bomber" ? bomberFrameMats : zombieFrameMats);
         if (z.mesh.material !== set[fIdx]) z.mesh.material = set[fIdx];
         z.mesh.position.y = 0.72 + Math.abs(Math.sin(state.animTime * 8.5 + z.phase)) * 0.08;
