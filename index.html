@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>尸潮倍增：破晓防线</title>
+  <link rel="icon" type="image/png" href="assets/gear_crown.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <div id="game-shell">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Floating world-projected callouts -->
+      <div id="callout-layer"></div>
+
+      <!-- In-game HUD -->
+      <div id="hud" class="hidden">
+        <div class="hud-top-stack">
+        <div class="hud-top">
+          <div class="hud-pill stage-pill" id="hud-stage">第 1 关</div>
+          <div class="hud-pill weapon-pill">
+            <img id="hud-weapon-icon" src="assets/hero.png" alt="" />
+            <span id="hud-weapon-name">突击步枪</span>
+          </div>
+          <div class="hud-pill score-pill">
+            <span class="coin-dot"></span>
+            <span id="hud-gold">0</span>
+          </div>
+          <button id="btn-mute" class="mute-btn" aria-label="静音切换">🔊</button>
+        </div>
+
+        <!-- Boss HP Bar -->
+        <div id="boss-bar-wrap" class="hidden">
+          <div class="boss-bar-head">
+            <span class="boss-name">黄金泰坦</span>
+            <span class="boss-hp-text" id="boss-hp-text">4600 / 4600</span>
+          </div>
+          <div class="boss-bar-track">
+            <div class="boss-bar-fill" id="boss-bar-fill"></div>
+          </div>
+        </div>
+
+        <!-- Crown active badge -->
+        <div id="crown-badge" class="hidden">
+          <img src="assets/gear_crown.png" alt="" />
+          <span>雷霆王冠</span>
+        </div>
+
+        </div>
+        <!-- Bottom subtle squad & progress bar -->
+        <div class="hud-bottom-strip">
+          <div class="progress-track">
+            <div class="progress-fill" id="stage-progress-fill"></div>
+            <span class="progress-skull">👑</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- High-energy Boss Warning Banner -->
+      <div id="warning-banner" class="hidden">
+        <div class="hazard-stripe"></div>
+        <div class="warning-text">高能预警！黄金泰坦逼近</div>
+        <div class="hazard-stripe"></div>
+      </div>
+
+      <!-- Title Screen Overlay -->
+      <div id="title-overlay" class="overlay">
+        <div class="title-top-badge">末日废土 · 3D 突围</div>
+        <div class="title-hero-block">
+          <h1 class="game-title">尸潮倍增<span class="title-colon">：</span><br /><span class="title-accent">破晓防线</span></h1>
+          <p class="game-subtitle">射爆数字门 · 横扫废土路</p>
+        </div>
+
+        <div class="title-cta-block">
+          <button id="btn-start" class="cta-btn pulse-btn">开始突围</button>
+          <div class="drag-hint">
+            <span class="hand-icon">👆</span>
+            <span>左右滑动 集火破箱</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Victory Overlay -->
+      <div id="victory-overlay" class="overlay modal-overlay hidden">
+        <div class="result-card victory-card">
+          <div class="result-badge">STAGE CLEAR</div>
+          <h2 class="result-title">防线突破！</h2>
+          <p class="result-sub" id="victory-sub">黄金泰坦已击溃</p>
+          <div class="result-stats">
+            <div class="stat-box">
+              <div class="stat-label">击杀尸潮</div>
+              <div class="stat-val" id="v-kills">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">最高小队</div>
+              <div class="stat-val" id="v-max-squad">1</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">通关赏金</div>
+              <div class="stat-val gold-val" id="v-bounty">+500</div>
+            </div>
+          </div>
+          <div class="result-actions">
+            <button id="btn-claim" class="cta-btn gold-btn">领取赏金</button>
+            <button id="btn-next" class="cta-btn">下一关</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Defeat Overlay -->
+      <div id="defeat-overlay" class="overlay modal-overlay hidden">
+        <div class="result-card defeat-card">
+          <div class="result-badge danger">DEFEAT</div>
+          <h2 class="result-title">小队覆灭</h2>
+          <p class="result-sub">就差一点！</p>
+          <div class="result-stats">
+            <div class="stat-box">
+              <div class="stat-label">击杀尸潮</div>
+              <div class="stat-val" id="d-kills">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">当前武器</div>
+              <div class="stat-val" id="d-weapon">突击步枪</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">获得金币</div>
+              <div class="stat-val gold-val" id="d-gold">0</div>
+            </div>
+          </div>
+          <div class="result-actions">
+            <button id="btn-retry" class="cta-btn">再战一局</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="vendor/three.min.js"></script>
+  <script src="vendor/GLTFLoader.js"></script>
+  <script src="vendor/SkeletonUtils.js"></script>
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
