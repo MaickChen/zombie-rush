@@ -1,4 +1,4 @@
-/* 尸潮倍增：破晓防线 v3 — Endless Survival Engine (3-Tier Weapon Evolution, 4 Squad Routes, Evolving Horde, Per-Trooper Hitbox) */
+/* 尸潮倍增：破晓防线 v3.1 — Endless Survival Engine (3-Tier Weapon Evolution, 4 Squad Routes, Evolving Horde, Per-Trooper Hitbox) */
 (function () {
   "use strict";
 
@@ -17,7 +17,13 @@
   const PLAYER_Z = 9.2;
   const ROAD_HALF = 4.35;
   const MAX_VISUAL_TROOPERS = 45;
-  const MAX_ACTIVE_ZOMBIES = 74;
+  const MAX_ACTIVE_ZOMBIES = 135;
+  
+  // v3.1 bullet effective range (world z). Zombies always march from -48 into mid-screen before they can be hit.
+  const BULLET_RANGE_Z = -29;
+  const GATE_HITS_PER_POINT = 2;
+  const BEAM_RANGE_Z = -31;
+  const SHOTGUN_RANGE_Z = -22;
   const MAX_BULLETS = 240;
   const MAX_FX_PARTICLES = 120;
   const ZONE_BOSS_INTERVAL = 48; // seconds of wave combat per biome before Boss arrives
@@ -157,6 +163,21 @@
 
   const bruteMat = new THREE.MeshBasicMaterial({ map: textures.brute, transparent: true, alphaTest: 0.14, side: THREE.DoubleSide });
   const bruteFlashMat = new THREE.MeshBasicMaterial({ map: textures.brute, transparent: true, alphaTest: 0.14, side: THREE.DoubleSide, color: new THREE.Color(2.6, 2.6, 2.6) });
+
+  // v3.1 shared geometries & materials (135 zombies stay smooth at 60fps)
+  const shieldPlateGeo = new THREE.BoxGeometry(1.6, 1.5, 0.22);
+  const shieldPlateMat = new THREE.MeshBasicMaterial({ color: 0x38e8ff, transparent: true, opacity: 0.68 });
+  const berserkerAuraGeo = new THREE.RingGeometry(0.75, 1.12, 18);
+  const berserkerAuraMat = new THREE.MeshBasicMaterial({ color: 0xff2a88, transparent: true, opacity: 0.72, side: THREE.DoubleSide, depthWrite: false });
+  const bruteAuraGeo = new THREE.RingGeometry(0.95, 1.3, 18);
+  const bruteAuraMat = new THREE.MeshBasicMaterial({ color: 0xff3b1f, transparent: true, opacity: 0.6, side: THREE.DoubleSide, depthWrite: false });
+  const shieldAuraMat = new THREE.MeshBasicMaterial({ color: 0x38c8ff, transparent: true, opacity: 0.6, side: THREE.DoubleSide, depthWrite: false });
+  const hpBarBgGeo = new THREE.PlaneGeometry(1.2, 0.18);
+  const hpBarFillGeo = new THREE.PlaneGeometry(1.12, 0.12);
+  hpBarFillGeo.translate(0.56, 0, 0); // anchor left edge so scale.x drains from the right
+  const hpBarBgMat = new THREE.MeshBasicMaterial({ color: 0x120a0a, transparent: true, opacity: 0.82, depthTest: false });
+  const hpBarFillMat = new THREE.MeshBasicMaterial({ color: 0xff3b30, depthTest: false });
+  const hpBarEliteFillMat = new THREE.MeshBasicMaterial({ color: 0xff4fd8, depthTest: false });
 
   // ---------------- Procedural Biome Environment ----------------
   function makeRoadTexture(theme) {
@@ -452,23 +473,42 @@
   let fxParticles = [];
 
   // ---------------- Difficulty Scaling Formulas ----------------
+  function getAdaptivePressure() {
+    // Gentle adaptive pressure once the squad snowballs past 80 troopers, so frontline zombies stay meaty.
+    const n = state.squadCount;
+    if (n <= 80) return 1;
+    return 1 + Math.pow((n - 80) / 120, 0.85) * 6.0;
+  }
+
   function getZombieBaseHp() {
-    // Escalates smoothly early, then ramps steeply after Lv.5 so players cannot stay invincible forever
+    // v3.1: ~900 HP at Lv.1, steep ×2.1 per horde level, ×2.5 per endless loop, plus adaptive pressure.
     const lv = state.hordeLevel;
-    return Math.round(210 * Math.pow(1.48, lv - 1) * Math.pow(1.8, state.loopCount - 1));
+    return Math.round(900 * Math.pow(2.1, lv - 1) * Math.pow(2.5, state.loopCount - 1) * getAdaptivePressure());
   }
 
   function getCrateBaseHp() {
     return Math.round(getZombieBaseHp() * 3.8);
   }
 
+  // Opening grace: the first ~14s ramp from a survivable opening into the full dense wall,
+  // so a fresh 3-trooper squad is not buried before it can flip its first red gates.
+  function getOpeningRamp() {
+    // Density follows the squad's strength: a fresh small squad meets a lighter (still packed) tide,
+    // while a grown / upgraded squad faces the full 135-strong wall. Time also ramps pressure in.
+    const bySquad = Math.min(1, Math.max(0, (state.squadCount - 6) / 54));
+    const byTime = Math.min(1, Math.max(0, (state.survivalTime - 3) / 40)) * 0.7;
+    return Math.max(bySquad, byTime);
+  }
+
   function getSwarmRate() {
-    // Faster spawns as hordeLevel climbs (down to 0.34s!)
-    return Math.max(0.34, 0.72 - (state.hordeLevel - 1) * 0.045);
+    // v3.1: dense waves every 0.42s, accelerating to 0.24s as the horde levels up.
+    const full = Math.max(0.24, 0.42 - (state.hordeLevel - 1) * 0.03);
+    return 0.62 + (full - 0.62) * getOpeningRamp();
   }
 
   function getSwarmPackSize() {
-    return Math.min(16, 8 + Math.floor((state.hordeLevel - 1) * 1.1));
+    const full = Math.min(24, 12 + Math.floor((state.hordeLevel - 1) * 2));
+    return Math.round(5 + (full - 5) * getOpeningRamp());
   }
 
   function getAggressionMult() {
@@ -693,28 +733,36 @@
     g.add(sh);
 
     if (kind === "shield") {
-      const shieldMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(1.6, 1.5, 0.22),
-        new THREE.MeshBasicMaterial({ color: 0x38e8ff, transparent: true, opacity: 0.68 })
-      );
+      const shieldMesh = new THREE.Mesh(shieldPlateGeo, shieldPlateMat);
       shieldMesh.position.set(0, 1.05, 0.45);
       g.add(shieldMesh);
-    } else if (isBerserker) {
-      // Glowing crimson-purple rage aura under Elite Berserker
-      const aura = new THREE.Mesh(
-        new THREE.RingGeometry(0.75, 1.12, 18),
-        new THREE.MeshBasicMaterial({ color: 0xff2a88, transparent: true, opacity: 0.72, side: THREE.DoubleSide, depthWrite: false })
-      );
+    }
+    if (isBerserker || isBrute) {
+      // Glowing rage aura: crimson-purple for Elite Berserkers, red for Brutes, cyan-red for Shield Brutes
+      const aura = new THREE.Mesh(isBerserker ? berserkerAuraGeo : bruteAuraGeo, isBerserker ? berserkerAuraMat : kind === "shield" ? shieldAuraMat : bruteAuraMat);
       aura.rotation.x = -Math.PI / 2;
       aura.position.y = 0.06;
       g.add(aura);
+    }
+
+    let hpFill = null;
+    if (isBerserker || isBrute) {
+      const barY = isBrute ? 3.15 : 2.75;
+      const bg = new THREE.Mesh(hpBarBgGeo, hpBarBgMat);
+      bg.position.set(0, barY, 0.1);
+      bg.renderOrder = 20;
+      g.add(bg);
+      hpFill = new THREE.Mesh(hpBarFillGeo, isBerserker ? hpBarEliteFillMat : hpBarFillMat);
+      hpFill.position.set(-0.56, barY, 0.12);
+      hpFill.renderOrder = 21;
+      g.add(hpFill);
     }
 
     g.position.set(x, 0, z);
     entitiesGroup.add(g);
 
     const baseHp = getZombieBaseHp();
-    const hpMult = isBerserker ? 11.5 : kind === "shield" ? 8.5 : isBrute ? 5.5 : isBomber ? 1.5 : isSprinter ? 1.1 : 1.0;
+    const hpMult = isBerserker ? 9.5 : kind === "shield" ? 6.5 : isBrute ? 4.2 : isBomber ? 1.5 : isSprinter ? 1.1 : 1.0;
     const hp = Math.round(baseHp * hpMult * (0.85 + Math.random() * 0.35));
     const speedScale = 1 + Math.min(0.85, (state.hordeLevel - 1) * 0.075);
     const baseSpd = isBerserker ? 10.6 : isSprinter ? 11.2 : isBomber ? 9.6 : isBrute ? 5.8 : (6.8 + Math.random() * 2.0);
@@ -731,26 +779,44 @@
       radius: isBrute ? 1.05 : isBerserker ? 0.88 : 0.62,
       hitFlash: 0,
       frostTimer: 0,
+      hpFill: hpFill,
     };
     zombies.push(zObj);
     return zObj;
   }
 
+  function pickSwarmKind(lv) {
+    const r = Math.random();
+    if (lv >= 5 && r < 0.14) return "berserker";
+    if (lv >= 4 && r < 0.25) return "shield";
+    if (lv >= 3 && r < 0.38) return "bomber";
+    if (lv >= 2 && r < 0.56) return "sprinter";
+    if (r < 0.12) return "brute";
+    return "walker";
+  }
+
+  // v3.1: dense full-width 2–3 row zombie walls across x ∈ [-3.7, +3.7]
   function spawnDenseSwarmPack(zStart, packSize) {
     const n = packSize || getSwarmPackSize();
     const lv = state.hordeLevel;
-    for (let i = 0; i < n; i++) {
-      if (zombies.length >= MAX_ACTIVE_ZOMBIES) break;
-      const laneX = -3.8 + Math.random() * 7.6;
-      const rowZ = zStart - Math.random() * 6.5;
-      let kind = "walker";
-      const r = Math.random();
-      if (lv >= 5 && r < 0.14) kind = "berserker";
-      else if (lv >= 4 && r < 0.25) kind = "shield";
-      else if (lv >= 3 && r < 0.38) kind = "bomber";
-      else if (lv >= 2 && r < 0.56) kind = "sprinter";
-      else if (r < 0.12) kind = "brute";
-      spawnZombie(kind, laneX, rowZ);
+    const rows = n >= 18 ? 3 : 2;
+    const perRow = Math.ceil(n / rows);
+    let spawned = 0;
+    for (let row = 0; row < rows; row++) {
+      const rowZ = zStart - row * 3.0 - Math.random() * 0.4;
+      const stagger = (row % 2) * 0.5;
+      for (let c = 0; c < perRow && spawned < n; c++) {
+        if (zombies.length >= MAX_ACTIVE_ZOMBIES) return;
+        const t = (c + stagger) / Math.max(1, perRow - 1 + stagger);
+        const laneX = -3.7 + Math.min(1, t) * 7.4 + (Math.random() - 0.5) * 0.3;
+        let kind = pickSwarmKind(lv);
+        // Frontline elite wall once the squad snowballs: thick bodies that soak sustained fire
+        if (state.squadCount > 80 && row === 0 && c % 3 === 1 && kind === "walker") {
+          kind = lv >= 5 ? "berserker" : lv >= 4 ? "shield" : "brute";
+        }
+        spawnZombie(kind, Math.max(-3.9, Math.min(3.9, laneX)), rowZ + (Math.random() - 0.5) * 0.4);
+        spawned++;
+      }
     }
   }
 
@@ -824,7 +890,7 @@
     const c = gate.canvas;
     const g = c.getContext("2d");
     g.clearRect(0, 0, c.width, c.height);
-    const isGood = gate.op === "mul" || gate.val >= 0;
+    const isGood = gate.op === "mul" || (gate.op === "add" && gate.val >= 0);
     const grad = g.createLinearGradient(0, 0, 0, c.height);
     if (gate.op === "mul") {
       grad.addColorStop(0, "rgba(255, 200, 0, 0.92)");
@@ -846,6 +912,8 @@
       ? "×" + gate.val
       : gate.op === "div"
       ? "÷" + gate.val
+      : gate.op === "sub_pct"
+      ? gate.val + "%"
       : (gate.val >= 0 ? "+" : "") + fmtNum(gate.val);
     g.fillStyle = "#ffffff";
     g.font = "900 84px system-ui, sans-serif";
@@ -896,6 +964,8 @@
       moving: !!moving,
       movePhase: Math.random() * Math.PI * 2,
       passed: false,
+      shots: 0,
+      breakAt: op === "div" ? 26 : 0,
     };
     drawGateCanvas(gate);
     gates.push(gate);
@@ -997,40 +1067,188 @@
     return crate;
   }
 
+  // ---------------- v3.1 Road Spike Strips / Saw Barricades (地刺带 / 锯齿路障) ----------------
+  let spikes = [];
+  const spikeBaseGeo = new THREE.BoxGeometry(1, 0.22, 0.62);
+  const spikeBaseMat = new THREE.MeshLambertMaterial({ color: 0x3a3f4a });
+  const spikeToothGeo = new THREE.ConeGeometry(0.17, 0.62, 4);
+  const spikeToothMat = new THREE.MeshLambertMaterial({ color: 0xd8dde6 });
+  const spikeStripeTex = makeCanvasSpriteTexture(256, 32, function (g2) {
+    g2.fillStyle = "#1a1a1a";
+    g2.fillRect(0, 0, 256, 32);
+    g2.fillStyle = "#ffcc00";
+    for (let x = -32; x < 288; x += 32) {
+      g2.beginPath();
+      g2.moveTo(x, 32); g2.lineTo(x + 16, 0); g2.lineTo(x + 32, 0); g2.lineTo(x + 16, 32);
+      g2.closePath(); g2.fill();
+    }
+  });
+  const spikeStripeMat = new THREE.MeshBasicMaterial({ map: spikeStripeTex });
+  const spikeStripeGeo = new THREE.PlaneGeometry(1, 0.5);
+  const spikeWarnTex = makeCanvasSpriteTexture(192, 64, function (g2) {
+    g2.fillStyle = "rgba(150, 10, 20, 0.9)";
+    g2.beginPath(); g2.roundRect(6, 6, 180, 52, 14); g2.fill();
+    g2.strokeStyle = "#ffd84d"; g2.lineWidth = 5; g2.stroke();
+    g2.fillStyle = "#ffffff";
+    g2.font = "900 30px system-ui, sans-serif";
+    g2.textAlign = "center"; g2.textBaseline = "middle";
+    g2.fillText("⚠ 地刺带", 96, 34);
+  });
+  const spikeWarnMat = new THREE.SpriteMaterial({ map: spikeWarnTex, transparent: true });
+
+  function spawnSpikeStrip(x, z, width) {
+    const w = width || (3.2 + Math.random() * 0.6);
+    const g = new THREE.Group();
+    const base = new THREE.Mesh(spikeBaseGeo, spikeBaseMat);
+    base.scale.x = w;
+    base.position.y = 0.11;
+    g.add(base);
+    const stripe = new THREE.Mesh(spikeStripeGeo, spikeStripeMat);
+    stripe.scale.x = w;
+    stripe.rotation.x = -Math.PI / 2;
+    stripe.position.set(0, 0.235, 0);
+    g.add(stripe);
+    const teeth = Math.max(4, Math.round(w / 0.42));
+    for (let i = 0; i < teeth; i++) {
+      const tooth = new THREE.Mesh(spikeToothGeo, spikeToothMat);
+      tooth.position.set(-w / 2 + (i + 0.5) * (w / teeth), 0.5, 0);
+      g.add(tooth);
+    }
+    const warn = new THREE.Sprite(spikeWarnMat);
+    warn.scale.set(1.7, 0.57, 1);
+    warn.position.set(0, 1.35, 0);
+    g.add(warn);
+    g.position.set(x, 0, z);
+    entitiesGroup.add(g);
+    const strip = { group: g, x: x, z: z, width: w, depth: 0.7, cooldown: 0, hits: 0 };
+    spikes.push(strip);
+    return strip;
+  }
+
+  function spawnLaneSpike(z) {
+    const lane = Math.random() < 0.5 ? -1 : 1;
+    const x = lane * (1.55 + Math.random() * 0.5);
+    return spawnSpikeStrip(x, z || -50, 3.2 + Math.random() * 0.6);
+  }
+
   // ---------------- Branching Choice & Dynamic Event Scheduler ----------------
+  // v3.1 choice scheduler: early "+" gates start RED (-6..-14) and must be shot up to flip blue;
+  // ×2 is rare (<= ~14% of gate events, never back-to-back); red reduction gates & risk dilemmas are common.
+  let choiceCount = 0;
+  let lastChoiceHadMul = false;
+  let mulChoiceCount = 0;
+  let gateChoiceCount = 0;
+
+  function randInt(a, b) { return Math.round(a + Math.random() * (b - a)); }
+  function earlyNegGate() { return -randInt(6, 14); }
+  function redPctGate() { return state.survivalTime < 50 ? -randInt(25, 35) : -randInt(30, 40); }
+
   function spawnBranchingRow() {
     const z = -54;
+    choiceCount++;
+    const t = state.survivalTime;
+    const late = t >= 45;
     const r = Math.random();
-    if (r < 0.36) {
-      // Twin Gates (Left shootable + gate vs Right ×2 or risk gate)
-      const leftVal = Math.round(-8 + Math.random() * 16);
-      const moving = state.hordeLevel >= 2 && Math.random() < 0.55;
-      spawnGate(-2.15, z, "add", leftVal, moving);
-      if (Math.random() < 0.45) {
-        spawnGate(2.15, z, "mul", 2, moving);
+    const mulAllowed = t >= 22 && !lastChoiceHadMul && mulChoiceCount < Math.max(1, Math.floor(gateChoiceCount * 0.15) + (t > 60 ? 1 : 0));
+    let hadMul = false;
+    let hadGate = false;
+
+    if (choiceCount <= 2) {
+      // Opening rows: both lanes start as red negative gates — focus fire to flip one blue.
+      const moving = false;
+      spawnGate(-2.15, z, "add", earlyNegGate(), moving);
+      spawnGate(2.15, z, "add", earlyNegGate() - 2, moving);
+      hadGate = true;
+    } else if (r < 0.20) {
+      // Twin gates: red negative vs blue/×2 (×2 only when allowed)
+      const moving = t >= 20 && Math.random() < 0.5;
+      const flip = Math.random() < 0.5;
+      const redX = flip ? -2.15 : 2.15;
+      const otherX = flip ? 2.15 : -2.15;
+      if (late && Math.random() < 0.45) {
+        spawnGate(redX, z, Math.random() < 0.5 ? "sub_pct" : "add", Math.random() < 0.5 ? redPctGate() : -randInt(10, 24), moving);
       } else {
-        spawnGate(2.15, z, "add", Math.round(5 + Math.random() * 14), moving);
+        spawnGate(redX, z, "add", earlyNegGate(), moving);
       }
-    } else if (r < 0.72) {
+      if (mulAllowed && Math.random() < 0.6) {
+        spawnGate(otherX, z, "mul", 2, moving);
+        hadMul = true;
+      } else if (Math.random() < 0.5) {
+        spawnGate(otherX, z, "add", randInt(4, 12), moving);
+      } else {
+        spawnGate(otherX, z, "add", -randInt(3, 9), moving);
+      }
+      hadGate = true;
+    } else if (r < 0.36 && t >= 14) {
+      // Moving alternating Red vs Blue gates sliding across the highway
+      const flip = Math.random() < 0.5;
+      const redRoll = Math.random();
+      if (redRoll < 0.4) spawnGate(flip ? -2.0 : 2.0, z, "div", 2, true);
+      else if (redRoll < 0.8) spawnGate(flip ? -2.0 : 2.0, z, "sub_pct", redPctGate(), true);
+      else spawnGate(flip ? -2.0 : 2.0, z, "add", -randInt(12, 30), true);
+      if (mulAllowed && Math.random() < 0.35) {
+        spawnGate(flip ? 2.0 : -2.0, z, "mul", 2, true);
+        hadMul = true;
+      } else {
+        spawnGate(flip ? 2.0 : -2.0, z, "add", randInt(8, 16), true);
+      }
+      showEventBanner("⚡ 移动红蓝门！看准时机再走位", 1.8);
+      hadGate = true;
+    } else if (r < 0.54) {
+      // Red-Gate Guarded evolution crate: shoot the red gate up in time, or pay in blood
+      const flip = Math.random() < 0.5;
+      const gx = flip ? -2.2 : 2.2;
+      const ox = flip ? 2.2 : -2.2;
+      if (late && Math.random() < 0.5) spawnGate(gx, z + 5.5, "sub_pct", -randInt(25, 35), false);
+      else spawnGate(gx, z + 5.5, "add", -randInt(12, 22), false);
+      const evo = Math.random() < 0.55;
+      if (evo) spawnBuildCrate(gx, z, "evolve", state.weaponId, 1.15);
+      else {
+        const wKey = WEAPON_KEYS[Math.floor(Math.random() * WEAPON_KEYS.length)];
+        spawnBuildCrate(gx, z, "weapon", wKey, 1.15);
+      }
+      // other lane: squad route crate or modest gate
+      if (Math.random() < 0.55) {
+        const sKey = SQUAD_ROUTE_KEYS[Math.floor(Math.random() * SQUAD_ROUTE_KEYS.length)];
+        spawnBuildCrate(ox, z, "squad", sKey, 0.8);
+      } else {
+        spawnGate(ox, z + 5.5, "add", -randInt(4, 10), false);
+      }
+      hadGate = true;
+    } else if (r < 0.64 && late) {
+      // Pure dual-red survival gauntlet: pick the lesser evil or shoot one gate up
+      const flip = Math.random() < 0.5;
+      spawnGate(flip ? -2.15 : 2.15, z, "sub_pct", -randInt(25, 35), false);
+      if (Math.random() < 0.5) spawnGate(flip ? 2.15 : -2.15, z, "add", -randInt(25, 45), false);
+      else spawnGate(flip ? 2.15 : -2.15, z, "div", 2, false);
+      showEventBanner("☠️ 双重红门！两害相权取其轻", 1.8);
+      hadGate = true;
+    } else if (r < 0.86) {
       // Left: Weapon Evolution Crate vs Right: Squad Growth Route Crate
       const wKey = Math.random() < 0.42 && state.weaponId !== "rifle"
         ? state.weaponId
         : WEAPON_KEYS[Math.floor(Math.random() * WEAPON_KEYS.length)];
       const sKey = SQUAD_ROUTE_KEYS[Math.floor(Math.random() * SQUAD_ROUTE_KEYS.length)];
       const flip = Math.random() > 0.5;
-      spawnBuildCrate(flip ? -2.25 : 2.25, z, "weapon", wKey, 0.85);
-      spawnBuildCrate(flip ? 2.25 : -2.25, z, "squad", sKey, 0.78);
+      spawnBuildCrate(flip ? -2.25 : 2.25, z, "weapon", wKey, 0.95);
+      spawnBuildCrate(flip ? 2.25 : -2.25, z, "squad", sKey, 0.88);
     } else {
-      // Left/Right: Weapon Evolve Crate vs Gate
+      // Weapon Evolve Crate vs Gate (gate starts red early)
       const leftGate = Math.random() > 0.5;
-      spawnGate(leftGate ? -2.15 : 2.15, z, "add", Math.round(8 + Math.random() * 14), false);
-      spawnBuildCrate(leftGate ? 2.25 : -2.25, z, "evolve", state.weaponId, 0.9);
+      spawnGate(leftGate ? -2.15 : 2.15, z, "add", late ? randInt(-6, 14) : earlyNegGate(), false);
+      spawnBuildCrate(leftGate ? 2.25 : -2.25, z, "evolve", state.weaponId, 1.0);
+      hadGate = true;
     }
+    lastChoiceHadMul = hadMul;
+    if (hadMul) mulChoiceCount++;
+    if (hadGate) gateChoiceCount++;
   }
 
   function triggerDynamicEvent() {
     const evs = state.biome.events || ["barrel_convoy", "airdrop"];
-    const ev = evs[Math.floor(Math.random() * evs.length)];
+    let ev = evs[Math.floor(Math.random() * evs.length)];
+    if (ev === "moving_gates" && Math.random() < 0.3) ev = "spike_strip";
+    if (Math.random() < 0.28) ev = "spike_strip";
     if (ev === "barrel_convoy") {
       showEventBanner("💥 炸药桶车队来袭！打爆连锁清屏", 2.2);
       spawnBarrel(-2.3, -46);
@@ -1039,11 +1257,13 @@
       spawnDenseSwarmPack(-44, 14);
     } else if (ev === "airdrop") {
       showEventBanner("🎁 军火空投！击破直接进化武器", 2.2);
-      spawnBuildCrate((Math.random() - 0.5) * 3.4, -50, "evolve", state.weaponId, 0.95);
+      spawnBuildCrate((Math.random() - 0.5) * 3.4, -50, "evolve", state.weaponId, 1.1);
     } else if (ev === "moving_gates") {
-      showEventBanner("⚡ 移动双门！扫射无上限倍增", 2.0);
-      spawnGate(-2.0, -52, "add", 14, true);
-      spawnGate(2.0, -52, "mul", 2, true);
+      showEventBanner("⚡ 移动红蓝门！看准时机再走位", 2.0);
+      const flip = Math.random() < 0.5;
+      if (Math.random() < 0.5) spawnGate(flip ? -2.0 : 2.0, -52, "sub_pct", redPctGate(), true);
+      else spawnGate(flip ? -2.0 : 2.0, -52, "div", 2, true);
+      spawnGate(flip ? 2.0 : -2.0, -52, "add", randInt(8, 15), true);
     } else if (ev === "bomber_swarm") {
       showEventBanner("☠️ 自爆毒尸潮逼近！小心贴脸", 2.0);
       for (let i = 0; i < 8; i++) spawnZombie("bomber", -3.5 + Math.random() * 7.0, -42 - i * 1.4);
@@ -1051,6 +1271,10 @@
       showEventBanner("🛡️ 精英盾卫方阵！集火破阵", 2.2);
       for (let i = 0; i < 4; i++) spawnZombie("shield", -3.0 + i * 2.0, -46);
       spawnBarrel(0, -43);
+    } else if (ev === "spike_strip") {
+      showEventBanner("⚠️ 地刺带推进！绕开锯齿路障", 2.0);
+      spawnLaneSpike(-50);
+      if (state.survivalTime > 70 && Math.random() < 0.5) spawnSpikeStrip(0, -56, 2.6);
     } else {
       spawnBranchingRow();
     }
@@ -1100,7 +1324,7 @@
   function applySquadRoute(routeKey) {
     state.routes[routeKey] = (state.routes[routeKey] || 0) + 1;
     if (routeKey === "reinforce") {
-      const add = Math.max(12, Math.round(state.squadCount * 0.25));
+      const add = Math.max(6, Math.round(state.squadCount * 0.18));
       state.squadCount += add;
       state.maxSquad = Math.max(state.maxSquad, state.squadCount);
       syncVisualSquad();
@@ -1138,8 +1362,8 @@
     const effectiveSquad = Math.max(1, state.squadCount);
     const squadPower = effectiveSquad <= 30 ? effectiveSquad : 30 + Math.pow(effectiveSquad - 30, 0.72) * 1.35;
     const visualSalvoCap = Math.min(12, Math.max(1, Math.ceil(Math.sqrt(effectiveSquad) * 0.9)));
-    const hordeDmgBoost = Math.pow(1.22, state.hordeLevel - 1);
-    const dmgPerBullet = Math.round(spec.dmg * atkMult * hordeDmgBoost * (squadPower / visualSalvoCap));
+    // v3.1: no free passive horde damage boost — DPS is earned via squad growth, weapon evolution, crit & meta upgrades.
+    const dmgPerBullet = Math.round(spec.dmg * atkMult * (squadPower / visualSalvoCap));
 
     const pellets = spec.pellets;
     const pierce = spec.pierce;
@@ -1147,7 +1371,8 @@
     const knockback = state.routes.knockback * 0.55;
     const critChance = Math.min(0.85, critInfo.critBonus + state.routes.crit * 0.22);
 
-    const bMat = new THREE.MeshBasicMaterial({ color: isFrost && !spec.beam ? 0x6ef0ff : spec.color });
+    const bMat = new THREE.MeshBasicMaterial({ color: isFrost && !spec.beam ? 0x6ef0ff : spec.color, transparent: true, opacity: 1 });
+    const rangeZ = spec.id === "shotgun" ? SHOTGUN_RANGE_Z : spec.beam ? BEAM_RANGE_Z : BULLET_RANGE_Z;
     const geo = spec.beam ? beamGeo : bulletGeo;
 
     for (let s = 0; s < visualSalvoCap; s++) {
@@ -1177,6 +1402,10 @@
           chain: spec.chain || 0,
           frost: isFrost,
           knockback: knockback,
+          rangeZ: rangeZ,
+          baseScaleX: m.scale.x,
+          baseScaleY: m.scale.y,
+          baseScaleZ: m.scale.z,
         });
       }
     }
@@ -1233,7 +1462,8 @@
     for (let i = 0; i < gates.length; i++) entitiesGroup.remove(gates[i].group);
     for (let i = 0; i < crates.length; i++) entitiesGroup.remove(crates[i].group);
     for (let i = 0; i < barrels.length; i++) entitiesGroup.remove(barrels[i].group);
-    gates = []; crates = []; barrels = [];
+    for (let i = 0; i < spikes.length; i++) entitiesGroup.remove(spikes[i].group);
+    gates = []; crates = []; barrels = []; spikes = [];
 
     const b = state.biome;
     const scaledHp = Math.round(b.bossBaseHp * Math.pow(3.2, state.loopCount - 1) * (1 + (state.hordeLevel - 1) * 0.12));
@@ -1291,9 +1521,11 @@
     for (let i = 0; i < gates.length; i++) entitiesGroup.remove(gates[i].group);
     for (let i = 0; i < crates.length; i++) entitiesGroup.remove(crates[i].group);
     for (let i = 0; i < barrels.length; i++) entitiesGroup.remove(barrels[i].group);
+    for (let i = 0; i < spikes.length; i++) entitiesGroup.remove(spikes[i].group);
     for (let i = 0; i < bullets.length; i++) bulletsGroup.remove(bullets[i].mesh);
     for (let i = 0; i < fxParticles.length; i++) fxGroup.remove(fxParticles[i].mesh);
-    zombies = []; gates = []; crates = []; barrels = []; bullets = []; fxParticles = [];
+    zombies = []; gates = []; crates = []; barrels = []; spikes = []; bullets = []; fxParticles = [];
+    choiceCount = 0; lastChoiceHadMul = false; mulChoiceCount = 0; gateChoiceCount = 0;
     bossCtrl.clearBoss();
   }
 
@@ -1326,6 +1558,7 @@
     state.swarmTimer = 0.2;
     state.choiceTimer = 1.6;
     state.eventTimer = 6.0;
+    state.spikeTimer = 11.0;
     state.totalCasualties = 0;
 
     applyBiomeTheme(state.biome);
@@ -1345,10 +1578,10 @@
     syncVisualSquad();
 
     // Immediate opening dense zombie swarm + branching choices!
-    spawnDenseSwarmPack(-22, 14);
-    spawnDenseSwarmPack(-34, 14);
-    spawnGate(-2.15, -28, "add", 10, false);
-    spawnGate(2.15, -28, "add", 5, false);
+    spawnDenseSwarmPack(-34, 6);
+    spawnDenseSwarmPack(-46, 6);
+    spawnGate(-2.15, -28, "add", -6, false);
+    spawnGate(2.15, -28, "add", -10, false);
     spawnBarrel(0, -32);
   }
 
@@ -1588,6 +1821,13 @@
         triggerDynamicEvent();
       }
 
+      // v3.1: periodic road spike strips force lane weaving between choices & Boss fights
+      state.spikeTimer -= dt;
+      if (state.spikeTimer <= 0) {
+        state.spikeTimer = Math.max(6.5, 10.5 - state.survivalTime * 0.02);
+        spawnLaneSpike(-52);
+      }
+
       if (state.zoneTime >= ZONE_BOSS_INTERVAL) {
         enterBossPhase();
       }
@@ -1621,6 +1861,7 @@
         if (g.op === "add") nextCount = state.squadCount + g.val;
         else if (g.op === "mul") nextCount = Math.round(state.squadCount * g.val);
         else if (g.op === "div") nextCount = Math.max(1, Math.floor(state.squadCount / Math.max(1, g.val)));
+        else if (g.op === "sub_pct") nextCount = Math.max(0, Math.round(state.squadCount * (1 - Math.min(95, Math.abs(g.val)) / 100)));
         const delta = nextCount - state.squadCount;
         state.squadCount = Math.max(0, nextCount);
         state.maxSquad = Math.max(state.maxSquad, state.squadCount);
@@ -1648,6 +1889,29 @@
       b.group.position.set(b.x, 0, b.z);
     }
 
+    // Update Spike Strips — TRUE per-trooper hitbox (each soldier's own x/z decides if it is sliced)
+    for (let i = spikes.length - 1; i >= 0; i--) {
+      const sp = spikes[i];
+      sp.z += 10.2 * dt;
+      sp.group.position.set(sp.x, 0, sp.z);
+      if (sp.cooldown > 0) sp.cooldown -= dt;
+      const minX = sp.x - sp.width / 2;
+      const maxX = sp.x + sp.width / 2;
+      if (sp.cooldown <= 0 && Math.abs(sp.z - PLAYER_Z) < 2.6) {
+        const loss = applyFormationHazard(function (tx, tz) {
+          return tx >= minX - 0.12 && tx <= maxX + 0.12 && Math.abs(tz - sp.z) < sp.depth + 0.35;
+        }, 0.5, "地刺切割");
+        if (loss > 0) {
+          sp.hits++;
+          sp.cooldown = 0.55;
+          for (let k = 0; k < 3; k++) {
+            spawnExplosionFX(Math.max(minX, Math.min(maxX, state.playerX + (Math.random() - 0.5) * 2)), 0.5, sp.z, k === 0 ? 0xff2a2a : 0xfff1a8, 4);
+          }
+        }
+      }
+      if (sp.z > PLAYER_Z + 7) { entitiesGroup.remove(sp.group); spikes.splice(i, 1); }
+    }
+
     // Update Zombies + True Per-Trooper Collision
     const zFrame = ((Math.floor(state.animClock * 9) % 4) + 4) % 4;
     for (let i = zombies.length - 1; i >= 0; i--) {
@@ -1660,6 +1924,7 @@
         z.x += Math.sign(dx) * Math.min(Math.abs(dx), 2.3 * slow * dt);
       }
       z.group.position.set(z.x, 0, z.z);
+      if (z.hpFill) z.hpFill.scale.x = Math.max(0.001, Math.min(1, z.hp / z.maxHp));
 
       if (z.hitFlash > 0) {
         z.hitFlash -= dt;
@@ -1679,13 +1944,14 @@
       }
 
       if (Math.abs(z.z - PLAYER_Z) < 1.9) {
-        const lethality = z.kind === "berserker" ? 0.62 : z.kind === "bomber" ? 0.48 : z.kind === "shield" ? 0.38 : 0.18;
+        const lethality = z.kind === "berserker" ? 0.9 : z.kind === "bomber" ? 0.72 : z.kind === "shield" ? 0.66 : z.kind === "brute" ? 0.34 : 0.12;
         const hitLoss = applyFormationHazard(function (tx, tz) {
           const dx = tx - z.x;
           const dz = tz - z.z;
-          const r = z.radius + 0.42;
+          // Bombers detonate in a 1.8u blast radius, shredding every overlapping trooper
+          const r = z.kind === "bomber" ? 1.8 : z.radius + 0.42;
           return dx * dx + dz * dz <= r * r;
-        }, lethality, z.kind === "berserker" ? "狂暴冲撞！" : z.kind === "bomber" ? "自爆！" : "");
+        }, lethality, z.kind === "berserker" ? "狂暴冲撞！" : z.kind === "bomber" ? "自爆！" : z.kind === "shield" ? "盾卫冲阵！" : "");
 
         if (hitLoss > 0 || state.squadShield > 0 && Math.abs(z.x - state.playerX) < 2.2 && Math.abs(z.z - PLAYER_Z) < 1.2) {
           if (z.kind === "bomber") spawnExplosionFX(z.x, 0.9, z.z, 0x7aff45, 12);
@@ -1723,8 +1989,21 @@
       // 1) Shootable "+" Gates (NO +20 CAP!)
       for (let gIdx = 0; gIdx < gates.length; gIdx++) {
         const g = gates[gIdx];
-        if (g.op === "add" && Math.abs(b.z - g.z) < 0.9 && Math.abs(b.x - g.x) < g.width * 0.5) {
-          g.val += 1;
+        if ((g.op === "add" || g.op === "sub_pct" || g.op === "div") && Math.abs(b.z - g.z) < 0.9 && Math.abs(b.x - g.x) < g.width * 0.5) {
+          if (g.op === "add") {
+            // v3.1: gates charge +1 per 2 bullet hits (still fully uncapped) so squad growth stays a steady snowball
+            g.shots = (g.shots || 0) + 1;
+            // Red gates flip at full speed; once blue, each extra point needs more hits (never capped).
+            const need = g.val < 0 ? 1 : GATE_HITS_PER_POINT;
+            if (g.shots % need === 0) g.val += 1;
+          } else if (g.op === "sub_pct") {
+            // Shooting a percentage red gate shrinks its penalty; at 0% it flips into a blue +4 gate
+            g.val += 1;
+            if (g.val >= 0) { g.op = "add"; g.val = 4; audio.playGateFlip(); }
+          } else {
+            g.shots++;
+            if (g.shots >= g.breakAt) { g.op = "add"; g.val = 3; audio.playGateFlip(); }
+          }
           drawGateCanvas(g);
           audio.playGateTick();
           consumed = true;
@@ -1769,6 +2048,7 @@
       if (!consumed) {
         for (let zIdx = zombies.length - 1; zIdx >= 0; zIdx--) {
           const z = zombies[zIdx];
+          if (!z) continue;
           const hitR = z.radius + 0.35;
           if ((b.x - z.x) * (b.x - z.x) + (b.z - z.z) * (b.z - z.z) <= hitR * hitR) {
             z.hp -= b.dmg;
@@ -1786,7 +2066,11 @@
                 if (Math.hypot(oz.x - z.x, oz.z - z.z) <= b.splash) {
                   oz.hp -= Math.round(b.dmg * 0.65);
                   oz.hitFlash = 0.07;
-                  if (oz.hp <= 0) killZombieAt(sIdx);
+                  if (oz.hp <= 0) {
+                    killZombieAt(sIdx);
+                    // Removing a lower index shifts the primary target left; keep zIdx pointing at it
+                    if (sIdx < zIdx) zIdx--;
+                  }
                 }
               }
             }
@@ -1799,7 +2083,10 @@
                   oz.hp -= Math.round(b.dmg * 0.55);
                   oz.hitFlash = 0.09;
                   spawnExplosionFX(oz.x, 1.2, oz.z, 0x00f0ff, 3);
-                  if (oz.hp <= 0) killZombieAt(cIdx);
+                  if (oz.hp <= 0) {
+                    killZombieAt(cIdx);
+                    if (cIdx < zIdx) zIdx--;
+                  }
                   jumps++;
                 }
               }
@@ -1828,7 +2115,16 @@
         }
       }
 
-      if (consumed || b.z < -62 || b.z > PLAYER_Z + 6 || Math.abs(b.x) > 8) {
+      // v3.1 bounded effective range: bullets fade out near their range limit instead of spawn-camping the fog line
+      const rz = b.rangeZ !== undefined ? b.rangeZ : BULLET_RANGE_Z;
+      let expired = false;
+      if (b.z < rz + 2.4) {
+        const k = Math.max(0.05, (b.z - rz) / 2.4);
+        b.mesh.scale.set(b.baseScaleX * (0.45 + 0.55 * k), b.baseScaleY * (0.45 + 0.55 * k), b.baseScaleZ * k);
+        if (b.z <= rz) expired = true;
+      }
+
+      if (consumed || expired || b.z < -62 || b.z > PLAYER_Z + 6 || Math.abs(b.x) > 8) {
         bulletsGroup.remove(b.mesh);
         bullets.splice(i, 1);
       }
@@ -1864,7 +2160,17 @@
         squadMaxShield: state.squadMaxShield,
         visualTroopers: visualTroopers.length,
         zombieCount: zombies.length,
-        gateVals: gates.map(function (g) { return { op: g.op, val: g.val }; }),
+        gateVals: gates.map(function (g) { return { op: g.op, val: g.val, x: g.x, z: g.z, moving: g.moving }; }),
+        zombieBaseHp: getZombieBaseHp(),
+        adaptivePressure: getAdaptivePressure(),
+        midScreenZombies: zombies.filter(function (z) { return z.z > -25; }).length,
+        zombieZs: zombies.map(function (z) { return Math.round(z.z * 10) / 10; }),
+        spikeCount: spikes.length,
+        spikes: spikes.map(function (sp) { return { x: sp.x, z: sp.z, width: sp.width }; }),
+        crateCount: crates.length,
+        bulletCount: bullets.length,
+        bulletMinZ: bullets.reduce(function (m, b) { return Math.min(m, b.z); }, 99),
+        choiceStats: { choiceCount: choiceCount, mulChoiceCount: mulChoiceCount, gateChoiceCount: gateChoiceCount },
         weaponId: state.weaponId,
         weaponTier: state.weaponTier,
         weaponName: spec.name,
@@ -1903,6 +2209,16 @@
     evolveWeapon: evolveWeapon,
     applySquadRoute: applySquadRoute,
     spawnTestGate: function (x, z, val) { return spawnGate(x, z, "add", val, false); },
+    spawnGateOp: function (x, z, op, val, moving) { return spawnGate(x, z, op, val, moving); },
+    spawnSpike: function (x, z, w) { return spawnSpikeStrip(x, z, w); },
+    clearRoad: function () {
+      for (let i = 0; i < gates.length; i++) entitiesGroup.remove(gates[i].group);
+      for (let i = 0; i < crates.length; i++) entitiesGroup.remove(crates[i].group);
+      for (let i = 0; i < spikes.length; i++) entitiesGroup.remove(spikes[i].group);
+      gates = []; crates = []; spikes = [];
+    },
+    setChoiceTimer: function (v) { state.choiceTimer = v; state.eventTimer = v; state.spikeTimer = v; },
+    getFormulas: function () { return { baseHp: getZombieBaseHp(), rate: getSwarmRate(), pack: getSwarmPackSize(), pressure: getAdaptivePressure(), maxZombies: MAX_ACTIVE_ZOMBIES }; },
     spawnBranchingRow: spawnBranchingRow,
     spawnSwarm: function (count) { spawnDenseSwarmPack(-22, count || 28); },
     spawnBarrelAt: function (x, z) { spawnBarrel(x, z); },

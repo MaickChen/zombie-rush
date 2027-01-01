@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "20270101v3";
+  const VERSION = "20270101v31";
   const Q = "?v=" + VERSION;
 
   const ASSETS = {
@@ -47,7 +47,7 @@
       icon: ASSETS.hero,
       tiers: [
         null,
-        { name: "突击步枪", shortName: "步枪", dmg: 48, rate: 6.5, pellets: 1, spread: 0.03, speed: 50, pierce: 0, homing: false, splash: 0, chain: 0, beam: false, beamScale: 1, color: 0xffdf4d },
+        { name: "突击步枪", shortName: "步枪", dmg: 110, rate: 6.5, pellets: 1, spread: 0.03, speed: 50, pierce: 0, homing: false, splash: 0, chain: 0, beam: false, beamScale: 1, color: 0xffdf4d },
         { name: "脉冲步枪", shortName: "脉冲枪", dmg: 76, rate: 8.2, pellets: 2, spread: 0.06, speed: 54, pierce: 1, homing: false, splash: 0, chain: 0, beam: false, beamScale: 1, color: 0xffe866 },
         { name: "破晓突击炮", shortName: "突击炮", dmg: 120, rate: 9.8, pellets: 3, spread: 0.08, speed: 58, pierce: 2, homing: false, splash: 0, chain: 0, beam: false, beamScale: 1, color: 0xffb800 },
       ],
